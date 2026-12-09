@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1d3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kalėdų pianinas 🎄</title>
+<style>
+  :root {
+    --bg1: #0b1d3a; --bg2: #1d3b6b; --red: #e63946; --green: #2a9d55; --gold: #ffd166;
+    --card: rgba(255,255,255,0.10); --text: #fffdf7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(180deg, var(--bg1), var(--bg2)); color: var(--text);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .screen { position: fixed; inset: 0; display: none; z-index: 1; }
+  .screen.active { display: flex; }
+
+  /* ---------- Pradžios ekranas ---------- */
+  #home { flex-direction: column; overflow-y: auto; padding: 16px 20px 30px; gap: 14px; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: clamp(28px, 5vw, 46px); color: var(--gold); text-shadow: 0 3px 0 #b5541b, 0 6px 14px rgba(0,0,0,.4); letter-spacing: 1px; }
+  .spacer { flex: 1; }
+  .pill { background: var(--card); border-radius: 999px; padding: 10px 16px; font-size: 17px; color: var(--text); display: inline-flex; align-items: center; gap: 8px; }
+  .pill.ok { background: rgba(42,157,85,.85); }
+  .pill.warn { background: rgba(230,57,70,.75); }
+  button.pill:active { transform: scale(.96); }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: stretch; }
+  .panel { background: var(--card); border-radius: 22px; padding: 14px 18px; backdrop-filter: blur(4px); }
+  .panel h2 { margin: 0 0 10px; font-size: 21px; }
+  #treeBox { display: flex; flex-direction: column; align-items: center; min-width: 200px; }
+  #treeBox .count { font-size: 20px; margin-top: 4px; }
+  #songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; flex: 1; min-width: 280px; }
+  .song { background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.06)); border: 3px solid transparent; border-radius: 20px; padding: 14px; text-align: left; color: var(--text);
+    display: flex; flex-direction: column; gap: 4px; transition: transform .12s; }
+  .song:active { transform: scale(.97); }
+  .song.sel { border-color: var(--gold); background: linear-gradient(160deg, rgba(255,209,102,.35), rgba(255,255,255,.08)); }
+  .song .emoji { font-size: 38px; line-height: 1; }
+  .song .t { font-size: 21px; font-weight: bold; }
+  .song .s { font-size: 14px; opacity: .8; }
+  .song .meta { display: flex; justify-content: space-between; font-size: 18px; margin-top: 4px; }
+  .modes { display: flex; gap: 14px; flex-wrap: wrap; }
+  .mode { flex: 1; min-width: 170px; border-radius: 22px; padding: 16px; color: #fff; font-size: 22px; font-weight: bold; box-shadow: 0 6px 0 rgba(0,0,0,.3); text-align: center; }
+  .mode small { display: block; font-size: 14px; font-weight: normal; opacity: .9; margin-top: 4px; }
+  .mode:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  .m-listen { background: #3a86ff; } .m-learn { background: var(--green); } .m-play { background: var(--red); }
+  .settings { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; font-size: 17px; }
+  .settings label { display: flex; align-items: center; gap: 8px; }
+  .seg { display: inline-flex; background: rgba(0,0,0,.25); border-radius: 999px; padding: 3px; }
+  .seg button { background: transparent; color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 16px; }
+  .seg button.on { background: var(--gold); color: #3b2300; font-weight: bold; }
+  input[type=range] { width: 160px; accent-color: var(--gold); }
+  input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--gold); }
+
+  /* ---------- Žaidimo ekranas ---------- */
+  #game { flex-direction: column; }
+  #hud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px; z-index: 3; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  .hbtn { background: rgba(0,0,0,.35); color: #fff; font-size: 22px; border-radius: 14px; padding: 8px 14px; }
+  #hudTitle { font-size: 19px; font-weight: bold; text-shadow: 0 2px 4px #000; }
+  #hudScore, #hudStreak { font-size: 22px; font-weight: bold; background: rgba(0,0,0,.35); border-radius: 14px; padding: 6px 12px; }
+  #progress { position: absolute; top: 0; left: 0; height: 5px; background: var(--gold); width: 0; z-index: 4; transition: width .2s; }
+  #cv { flex: 1; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  /* ---------- Langai ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(5,12,30,.78); display: none; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+  .overlay.active { display: flex; }
+  .dialog { background: linear-gradient(180deg, #24467e, #142b52); border: 4px solid var(--gold); border-radius: 28px; padding: 22px 26px; max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .dialog h2 { margin: 4px 0 10px; font-size: 32px; color: var(--gold); }
+  .bigstars { font-size: 70px; letter-spacing: 6px; margin: 4px 0; }
+  .bigstars span { display: inline-block; filter: grayscale(1) brightness(.5); transform: scale(.6); transition: all .4s cubic-bezier(.3,1.8,.5,1); }
+  .bigstars span.on { filter: none; transform: scale(1); }
+  .dialog p { font-size: 19px; margin: 8px 0; }
+  .dialog .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .dialog .btns button { font-size: 20px; padding: 12px 22px; border-radius: 16px; color: #fff; font-weight: bold; }
+  .b-green { background: var(--green); } .b-blue { background: #3a86ff; } .b-red { background: var(--red); }
+  #help .dialog, #editor .dialog { text-align: left; }
+  .song { position: relative; }
+  .song .del { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.3); color: #fff; border-radius: 10px; padding: 4px 8px; font-size: 16px; }
+  .song.add { align-items: center; justify-content: center; text-align: center; border: 3px dashed rgba(255,255,255,.4); background: rgba(255,255,255,.05); }
+  #editor input[type=text], #editor textarea { width: 100%; font-size: 18px; border-radius: 12px; border: 2px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: #fff; padding: 10px; font-family: inherit; }
+  #editor textarea { height: 130px; font-family: monospace; font-size: 16px; }
+  #editor .rowx { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; font-size: 17px; }
+  #editor input[type=number] { width: 80px; font-size: 18px; border-radius: 10px; padding: 6px; }
+  #recBtn.rec, #micBtn.rec { background: #e63946; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .6; } }
+  #edErr { color: #ffb3b3; min-height: 1.2em; }
+  #recLive { font-size: 22px; min-height: 1.3em; }
+  #help h3 { margin: 16px 0 6px; color: var(--gold); }
+  #help li { margin: 5px 0; font-size: 16px; line-height: 1.4; }
+  #help p { font-size: 16px; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<!-- ================= PRADŽIA ================= -->
+<section id="home" class="screen active">
+  <header>
+    <h1>🎄 Kalėdų pianinas</h1>
+    <div class="spacer"></div>
+    <button id="midiBtn" class="pill">🎹 Prijungti pianiną</button>
+    <button id="helpBtn" class="pill">❓ Pagalba</button>
+    <button id="fsBtn" class="pill">⛶</button>
+  </header>
+
+  <div class="row">
+    <div class="panel" id="treeBox">
+      <h2>Tavo eglutė</h2>
+      <svg id="tree" width="190" height="230" viewBox="0 0 190 230"></svg>
+      <div class="count" id="starCount">⭐ 0</div>
+    </div>
+    <div class="panel" style="flex:1; min-width:300px">
+      <h2>1. Išsirink dainą</h2>
+      <div id="songs"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>2. Kaip groti?</h2>
+    <div class="modes">
+      <button class="mode m-listen" data-mode="listen">👂 Klausyk<small>Programėlė pagros dainą</small></button>
+      <button class="mode m-learn" data-mode="learn">🐢 Mokykis<small>Natos palauks, kol paspausi</small></button>
+      <button class="mode m-play" data-mode="play">🚀 Žaisk<small>Grok kartu su muzika</small></button>
+    </div>
+  </div>
+
+  <div class="panel settings">
+    <label>Natų vardai:
+      <span class="seg" id="labelSeg">
+        <button data-v="lt" class="on">Do Re Mi</button><button data-v="en">C D E</button><button data-v="none">Be</button>
+      </span>
+    </label>
+    <label>Greitis: <input type="range" id="tempo" min="40" max="120" step="10" value="70"> <b id="tempoVal">70%</b></label>
+    <label><input type="checkbox" id="demoOnPiano"> Pavyzdį groti per pianiną</label>
+  </div>
+</section>
+
+<!-- ================= ŽAIDIMAS ================= -->
+<section id="game" class="screen">
+  <div id="progress"></div>
+  <div id="hud">
+    <button class="hbtn" id="backBtn">🏠</button>
+    <button class="hbtn" id="pauseBtn">⏸</button>
+    <div id="hudTitle"></div>
+    <div class="spacer"></div>
+    <div id="hudStreak">🔥 0</div>
+    <div id="hudScore">⭐ 0</div>
+  </div>
+  <canvas id="cv"></canvas>
+</section>
+
+<!-- ================= REZULTATAI ================= -->
+<div class="overlay" id="result">
+  <div class="dialog">
+    <h2 id="resTitle">Puiku!</h2>
+    <div class="bigstars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+    <p id="resText"></p>
+    <div class="btns">
+      <button class="b-green" id="againBtn">🔁 Dar kartą</button>
+      <button class="b-blue" id="homeBtn">🎄 Kitos dainos</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pauseOv">
+  <div class="dialog">
+    <h2>⏸ Pertraukėlė</h2>
+    <div class="btns">
+      <button class="b-green" id="resumeBtn">▶ Tęsti</button>
+      <button class="b-blue" id="restartBtn">🔁 Iš pradžių</button>
+      <button class="b-red" id="quitBtn">🏠 Išeiti</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="editor">
+  <div class="dialog">
+    <h2>🎤 Mano daina</h2>
+    <p style="font-size:16px">Melodiją galima pagroti pianinu, paleisti šalia planšetės (🎙 mikrofonas) arba įkelti garso įrašą (📁). Geriausiai atpažįstama, kai skamba <b>viena melodija</b> be būgnų ir dainavimo, pvz. lengvas pianino „tutorial“ įrašas. Programėlė ją užrašys. Tada vaikai galės ją mokytis su krentančiomis natomis. Daina išsaugoma tik šioje planšetėje.</p>
+    <div class="rowx"><input type="text" id="edTitle" placeholder="Dainos pavadinimas" maxlength="40"></div>
+    <div class="rowx">
+      Tempas: <input type="number" id="edBpm" min="40" max="200" value="100">
+      <button class="pill" id="metroBtn">🥁 Metronomas: išj.</button>
+      <button class="pill" id="recBtn">⏺ Įrašyti grojant</button>
+    </div>
+    <div class="rowx">
+      <button class="pill" id="micBtn">🎙 Klausytis mikrofonu</button>
+      <button class="pill" id="fileBtn">📁 Atpažinti iš garso failo</button>
+      <input type="file" id="fileIn" accept="audio/*,video/*" style="display:none">
+      <button class="pill" id="easyBtn">⚪ Mažiau juodų klavišų</button>
+    </div>
+    <div id="recLive"></div>
+    <p style="font-size:15px; margin-bottom:4px">Natos (galima taisyti): nata ir trukmė, pvz. <code>Do4 1 Re4 1 Mi4 2</code> arba <code>C4 1 D4 1 E4 2</code>. 1 = ketvirtinė, 2 = pusinė, .5 = aštuntinė, R = pauzė.</p>
+    <textarea id="edNotes" spellcheck="false"></textarea>
+    <div id="edErr"></div>
+    <div class="btns">
+      <button class="b-green" id="edSave">💾 Išsaugoti</button>
+      <button class="b-red" id="edCancel">Atšaukti</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="help">
+  <div class="dialog">
+    <h2>❓ Kaip prijungti pianiną</h2>
+    <p>Programėlė veikia ir be pianino: klavišus galima spausti ekrane. Kad ji „girdėtų“ tikrą pianiną, reikia naršyklės, kuri palaiko <b>Web MIDI</b>.</p>
+    <h3>Kurios planšetės tinka</h3>
+    <ul>
+      <li>✅ <b>Android planšetė + Chrome</b> (arba Edge, Samsung Internet).</li>
+      <li>✅ <b>Kompiuteris su Chrome / Edge</b> (Windows, Mac).</li>
+      <li>⚠️ <b>iPad / iPhone</b>: Safari ir Chrome iPade MIDI nepalaiko. Galima grot ekrane arba naudoti nemokamą naršyklę, palaikančią Web MIDI (pvz. „Web MIDI Browser“ iš App Store).</li>
+    </ul>
+    <h3>Patikimiausia: USB laidas</h3>
+    <ul>
+      <li>Casio PX-S1100 turi USB jungtį (USB-B, „spausdintuvo“ tipo). Reikia laido USB-B → USB-C (arba OTG adapterio).</li>
+      <li>Įjunkite laidą, paspauskite <b>🎹 Prijungti pianiną</b> ir leiskite naršyklei naudoti MIDI įrenginius.</li>
+    </ul>
+    <h3>Per Bluetooth</h3>
+    <ul>
+      <li>PX-S1100 Bluetooth MIDI veikia per Casio <b>WU-BT10</b> adapterį (kai kuriose šalyse jis būna dėžėje). Įjunkite Bluetooth pianino nustatymuose.</li>
+      <li><b>Android</b>: Bluetooth MIDI įrenginio <u>nesujunkite</u> per įprastus Bluetooth nustatymus. Įsidiekite nemokamą programėlę <b>„MIDI BLE Connect“</b>, ja prijunkite pianiną, tada grįžkite į Chrome ir paspauskite <b>🎹 Prijungti pianiną</b>.</li>
+      <li><b>Mac</b>: „Audio MIDI Setup“ → „MIDI Studio“ → Bluetooth piktograma → „Connect“.</li>
+      <li><b>Windows</b>: Chrome Bluetooth MIDI dažnai nemato, geriau naudoti USB laidą.</li>
+    </ul>
+    <h3>Kaip žaisti</h3>
+    <ul>
+      <li>👂 <b>Klausyk</b> – išgirsk dainą ir pamatyk, kurie klavišai spaudžiami.</li>
+      <li>🐢 <b>Mokykis</b> – natos krenta ir sustoja, kol paspausi teisingą klavišą. Šviečiantis klavišas parodo, kurį spausti.</li>
+      <li>🚀 <b>Žaisk</b> – grok kartu su muzika. Kuo tiksliau, tuo daugiau taškų!</li>
+      <li>Kiekviena spalva – vis kita nata: <span style="color:#ff4d4d">Do</span>, <span style="color:#ff9f1c">Re</span>, <span style="color:#ffd93d">Mi</span>, <span style="color:#4cd964">Fa</span>, <span style="color:#33c3ff">Sol</span>, <span style="color:#7d8bff">La</span>, <span style="color:#c77dff">Si</span>.</li>
+      <li>Už kiekvieną dainą gali gauti iki 3 žvaigždučių. Žvaigždutės papuošia tavo eglutę! 🎄</li>
+    </ul>
+    <div class="btns"><button class="b-green" id="helpClose">Supratau!</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   DAINOS (visos – viešosios nuosavybės melodijos, supaprastintos, Do mažore)
+   Formatas: "Nata trukmė" poros; trukmė – ketvirtinėmis (1 = ketvirtinė)
+   R – pauzė.
+   ===================================================================== */
+const SONGS = [
+  { id: 'trys', emoji: '🔔', title: 'Trys varpeliai', sub: 'Pirmoji daina: tik Do, Re, Mi', level: 1, bpm: 90,
+    notes: 'E4 1 D4 1 C4 2 E4 1 D4 1 C4 2 C4 .5 C4 .5 C4 .5 C4 .5 D4 .5 D4 .5 D4 .5 D4 .5 E4 1 D4 1 C4 2' },
+  { id: 'laiptai', emoji: '🪜', title: 'Natų laipteliai', sub: 'Apšilimas: aukštyn ir žemyn', level: 1, bpm: 90,
+    notes: 'C4 1 D4 1 E4 1 F4 1 G4 2 R 2 G4 1 F4 1 E4 1 D4 1 C4 2' },
+  { id: 'jingle', emoji: '🛷', title: 'Skamba varpeliai', sub: 'Jingle Bells', level: 2, bpm: 110,
+    notes: 'E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 ' +
+           'F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 E4 1 D4 1 D4 1 E4 1 D4 2 G4 2 ' +
+           'E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 ' +
+           'F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 G4 1 G4 1 F4 1 D4 1 C4 4' },
+  { id: 'eglute', emoji: '🎄', title: 'O, eglute', sub: 'O Tannenbaum', level: 2, bpm: 90,
+    notes: 'G3 1 C4 .75 C4 .25 C4 1.5 D4 .5 E4 .75 E4 .25 E4 1.5 E4 .5 D4 .5 E4 .5 F4 1 B3 1 D4 1 C4 1 ' +
+           'G4 1 G4 .5 E4 .5 A4 1.5 G4 .5 G4 .5 F4 .5 F4 1.5 F4 .5 F4 .5 D4 .5 G4 1.5 F4 .5 F4 .5 E4 .5 E4 1 ' +
+           'G3 1 C4 .75 C4 .25 C4 1.5 D4 .5 E4 .75 E4 .25 E4 1.5 E4 .5 D4 .5 E4 .5 F4 1 B3 1 D4 1 C4 2' },
+  { id: 'wish', emoji: '🎁', title: 'Linksmų Kalėdų!', sub: 'We Wish You a Merry Christmas', level: 2, bpm: 120,
+    notes: 'G4 1 C5 1 C5 .5 D5 .5 C5 .5 B4 .5 A4 1 A4 1 A4 1 D5 1 D5 .5 E5 .5 D5 .5 C5 .5 B4 1 G4 1 G4 1 ' +
+           'E5 1 E5 .5 F5 .5 E5 .5 D5 .5 C5 1 A4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 3' },
+  { id: 'joy', emoji: '✨', title: 'Džiaukis, pasauli', sub: 'Joy to the World', level: 3, bpm: 80,
+    notes: 'C5 1 B4 .75 A4 .25 G4 1.5 F4 .5 E4 1 D4 1 C4 1.5 G4 .5 A4 1.5 A4 .5 B4 1.5 B4 .5 C5 3 ' +
+           'C5 .5 C5 .5 B4 .5 A4 .5 G4 .5 G4 .75 F4 .25 E4 .5 C5 .5 C5 .5 B4 .5 A4 .5 G4 .5 G4 .75 F4 .25 E4 .5 ' +
+           'C5 .5 A4 1 G4 .75 F4 .25 E4 .5 F4 .5 E4 1 D4 1 C4 2' },
+  { id: 'campanella', emoji: '🛎️', title: 'Varpelis', sub: 'La Campanella (Paganini / Lisztas), supaprastinta', level: 3, bpm: 120,
+    notes: 'E4 1 E5 1 D5 1 C5 1 C5 1 B4 1 A4 1 G#4 1 A4 1 B4 1 E4 1 E4 1 ' +
+           'F4 1 E4 1 D4 1 C4 1 C4 1 B3 1 A3 1 G#3 1 A3 1 B3 1 E3 1 E4 1 ' +
+           'E5 1 E5 1 D5 1 C5 1 C5 1 B4 1 A4 1 G#4 1 A4 1 B4 1 E4 1 E4 1 A4 3' },
+  { id: 'nocturne', emoji: '🌙', title: 'Noktiurnas', sub: 'F. Šopenas, op. 9 nr. 2, supaprastinta', level: 3, bpm: 100,
+    notes: 'G4 1 E5 2 D5 1 E5 2 D5 1 C5 2 G4 3 ' +
+           'E5 2 A4 1 A5 2 E5 1 G5 2 F5 3 ' +
+           'F5 1 E5 1 D5 1 E5 2 B4 1 C5 2 A4 3 ' +
+           'G4 1 B5 2 A5 1 G5 1 F5 1 E5 1 F5 2 A4 1 B4 1 C5 1 D5 1 C5 4' },
+  { id: 'silent', emoji: '🌟', title: 'Tyli naktis', sub: 'Silent Night', level: 3, bpm: 100,
+    notes: 'G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 ' +
+           'A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 ' +
+           'D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6' },
+];
+
+const NAMES = {
+  lt: ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],
+  en: ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],
+};
+const PC_COLORS = ['#ff4d4d','#ff6fb5','#ff9f1c','#ff6fb5','#ffd93d','#4cd964','#ff6fb5','#33c3ff','#ff6fb5','#7d8bff','#ff6fb5','#c77dff'];
+const isBlack = m => [1,3,6,8,10].includes(((m % 12) + 12) % 12);
+
+const SOLF = { do:'C', re:'D', mi:'E', fa:'F', sol:'G', so:'G', la:'A', si:'B', ti:'B' };
+function noteToMidi(s) {
+  const r = /^(do|re|mi|fa|sol|so|la|si|ti|[a-g])([#♯]?)(-?\d)$/i.exec(s);
+  if (!r) return null;
+  const letter = r[1].length > 1 || /^(si|ti)$/i.test(r[1]) ? SOLF[r[1].toLowerCase()] : r[1].toUpperCase();
+  const base = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[letter];
+  return 12 * (parseInt(r[3]) + 1) + base + (r[2] ? 1 : 0);
+}
+function validateNotes(text) {
+  const tok = text.trim().split(/\s+/).filter(Boolean);
+  if (tok.length < 4) return 'Reikia bent dviejų natų.';
+  if (tok.length % 2) return 'Kiekviena nata turi turėti trukmę (pvz. Do4 1).';
+  let count = 0;
+  for (let i = 0; i < tok.length; i += 2) {
+    const d = parseFloat(tok[i + 1]);
+    if (!(d > 0 && d <= 16)) return `Netinkama trukmė: „${tok[i + 1]}“`;
+    if (/^r$/i.test(tok[i])) continue;
+    const m = noteToMidi(tok[i]);
+    if (m === null || m < 21 || m > 108) return `Nesuprantu natos: „${tok[i]}“`;
+    count++;
+  }
+  return count >= 2 ? '' : 'Reikia bent dviejų natų.';
+}
+function parseSong(song) {
+  const tok = song.notes.trim().split(/\s+/);
+  const notes = []; let t = 0;
+  for (let i = 0; i < tok.length; i += 2) {
+    const d = parseFloat(tok[i + 1]);
+    if (!/^r$/i.test(tok[i])) notes.push({ m: noteToMidi(tok[i]), start: t, dur: d, state: 0 });
+    t += d;
+  }
+  return { notes, length: t };
+}
+
+/* ===================== Nustatymai ir išsaugojimas ===================== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('kp_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('kp_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const settings = { labels: store.get('labels', 'lt'), tempo: store.get('tempo', 70), demoOnPiano: store.get('demoOnPiano', false) };
+let bestStars = store.get('stars', {});
+let selectedSong = store.get('song', 'trys');
+let customSongs = store.get('custom', []);
+const allSongs = () => SONGS.concat(customSongs);
+
+/* ============================== Garsas ============================== */
+let actx = null, master = null;
+function ensureAudio() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = new AC();
+    master = actx.createGain(); master.gain.value = 0.8;
+    const comp = actx.createDynamicsCompressor();
+    master.connect(comp); comp.connect(actx.destination);
+  }
+  if (actx.state === 'suspended') actx.resume();
+}
+function playTone(m, durSec = 0.6, vol = 1) {
+  ensureAudio(); if (!actx) return;
+  const f = 440 * Math.pow(2, (m - 69) / 12);
+  const t = actx.currentTime;
+  const out = actx.createGain();
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f * 8);
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(0.32 * vol, t + 0.008);
+  out.gain.exponentialRampToValueAtTime(0.12 * vol, t + 0.25);
+  out.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.3, durSec) + 0.9);
+  lp.connect(out); out.connect(master);
+  [[1, 'triangle', 1], [2, 'sine', 0.35], [3, 'sine', 0.12], [4.01, 'sine', 0.05]].forEach(([mul, type, g]) => {
+    const o = actx.createOscillator(); o.type = type; o.frequency.value = f * mul;
+    const og = actx.createGain(); og.gain.value = g;
+    o.connect(og); og.connect(lp); o.start(t); o.stop(t + durSec + 1.0);
+  });
+}
+function playTick(accent) {
+  ensureAudio(); if (!actx) return;
+  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine'; o.frequency.value = accent ? 1320 : 880;
+  g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1);
+}
+function playFanfare() {
+  [72, 76, 79, 84].forEach((m, i) => setTimeout(() => playTone(m, 0.3, 0.8), i * 130));
+}
+
+/* =============================== MIDI =============================== */
+let midiAccess = null;
+const midiBtn = document.getElementById('midiBtn');
+function midiOutputs() { return midiAccess ? [...midiAccess.outputs.values()] : []; }
+function updateMidiStatus() {
+  if (!navigator.requestMIDIAccess) {
+    midiBtn.textContent = '📱 Grok ekrane (MIDI nepalaikoma)';
+    midiBtn.className = 'pill warn'; return;
+  }
+  if (!midiAccess) { midiBtn.textContent = '🎹 Prijungti pianiną'; midiBtn.className = 'pill'; return; }
+  const ins = [...midiAccess.inputs.values()].filter(i => i.state !== 'disconnected');
+  if (ins.length) { midiBtn.textContent = '✅ ' + ins.map(i => i.name).join(', '); midiBtn.className = 'pill ok'; }
+  else { midiBtn.textContent = '🔌 Pianinas nerastas – bandyti dar'; midiBtn.className = 'pill warn'; }
+}
+function hookInputs() {
+  for (const input of midiAccess.inputs.values()) {
+    input.onmidimessage = (e) => {
+      const [st, d1, d2] = e.data; const cmd = st & 0xf0;
+      if (cmd === 0x90 && d2 > 0) noteOn(d1, 'midi');
+      else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) noteOff(d1);
+    };
+  }
+}
+async function connectMidi() {
+  if (!navigator.requestMIDIAccess) { openHelp(); return; }
+  try {
+    midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+    hookInputs();
+    midiAccess.onstatechange = () => { hookInputs(); updateMidiStatus(); };
+  } catch (e) { midiAccess = null; midiBtn.textContent = '🚫 Leidimas nesuteiktas'; midiBtn.className = 'pill warn'; return; }
+  updateMidiStatus();
+}
+midiBtn.onclick = () => { ensureAudio(); connectMidi(); };
+function sendToPiano(m, durSec) {
+  const outs = midiOutputs(); if (!outs.length) return false;
+  outs.forEach(o => { try { o.send([0x90, m, 90]); o.send([0x80, m, 0], performance.now() + durSec * 1000 * 0.95); } catch (e) {} });
+  return true;
+}
+
+/* ============================ Pradžios ekranas ============================ */
+const $ = id => document.getElementById(id);
+function renderSongs() {
+  const box = $('songs'); box.innerHTML = '';
+  allSongs().forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'song' + (s.id === selectedSong ? ' sel' : '');
+    const st = bestStars[s.id] || 0;
+    b.innerHTML = `<div class="emoji">${s.emoji}</div><div class="t">${s.title}</div><div class="s">${s.sub}</div>
+      <div class="meta"><span>${'🎵'.repeat(s.level)}</span><span>${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</span></div>`;
+    b.onclick = () => { selectedSong = s.id; store.set('song', s.id); renderSongs(); playTone(72 + s.level * 2, .2, .5); };
+    if (s.custom) {
+      const del = document.createElement('span'); del.className = 'del'; del.textContent = '✏️';
+      del.onclick = (e) => { e.stopPropagation(); openEditor(s); };
+      b.appendChild(del);
+    }
+    box.appendChild(b);
+  });
+  const add = document.createElement('button'); add.className = 'song add';
+  add.innerHTML = '<div class="emoji">➕</div><div class="t">Mano daina</div><div class="s">Įrašyk savo melodiją</div>';
+  add.onclick = () => openEditor(null);
+  box.appendChild(add);
+  renderTree();
+}
+function renderTree() {
+  const total = Object.entries(bestStars).filter(([k]) => SONGS.some(s => s.id === k)).reduce((a, [, b]) => a + b, 0);
+  const max = SONGS.length * 3;
+  $('starCount').textContent = `⭐ ${total} / ${max}`;
+  const svg = $('tree');
+  let h = `<polygon points="95,40 30,120 55,120 15,190 175,190 135,120 160,120" fill="#1f7a3f" stroke="#0f4d24" stroke-width="3"/>
+    <rect x="82" y="190" width="26" height="30" fill="#7a4a1f"/>`;
+  // papuošimų vietos
+  const spots = [];
+  const rows = [[95,70],[78,92],[112,92],[60,112],[95,110],[130,112],[60,140],[85,138],[110,140],[135,138],[40,170],[65,165],[90,172],[115,166],[140,172],[160,178],[30,184],[55,184],[80,186],[105,186],[128,186],[75,155],[100,152],[125,155],[50,128],[140,128],[95,92]];
+  for (let i = 0; i < max; i++) spots.push(rows[i % rows.length]);
+  const cols = ['#ff4d4d','#ffd93d','#33c3ff','#ff9f1c','#c77dff','#4cd964','#ff6fb5'];
+  spots.forEach(([x, y], i) => {
+    const on = i < total;
+    h += `<circle cx="${x}" cy="${y}" r="${on ? 7 : 5}" fill="${on ? cols[i % cols.length] : 'rgba(255,255,255,.18)'}" ${on ? 'stroke="#fff" stroke-width="1.5"' : ''}/>`;
+  });
+  const topOn = total >= max;
+  h += `<text x="95" y="48" text-anchor="middle" font-size="${topOn ? 40 : 30}" ${topOn ? '' : 'opacity=".35"'}>⭐</text>`;
+  svg.innerHTML = h;
+}
+function initSettingsUI() {
+  document.querySelectorAll('#labelSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === settings.labels);
+    b.onclick = () => { settings.labels = b.dataset.v; store.set('labels', settings.labels); initSettingsUI(); };
+  });
+  $('tempo').value = settings.tempo; $('tempoVal').textContent = settings.tempo + '%';
+  $('tempo').oninput = e => { settings.tempo = +e.target.value; $('tempoVal').textContent = settings.tempo + '%'; store.set('tempo', settings.tempo); };
+  $('demoOnPiano').checked = settings.demoOnPiano;
+  $('demoOnPiano').onchange = e => { settings.demoOnPiano = e.target.checked; store.set('demoOnPiano', settings.demoOnPiano); };
+}
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => { ensureAudio(); startGame(selectedSong, b.dataset.mode); });
+function openHelp() { $('help').classList.add('active'); }
+$('helpBtn').onclick = openHelp;
+$('helpClose').onclick = () => $('help').classList.remove('active');
+$('fsBtn').onclick = () => {
+  const d = document.documentElement;
+  if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d);
+  else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+};
+
+/* =============================== Žaidimas =============================== */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let G = null;               // dabartinio žaidimo būsena
+let W = 0, H = 0, DPR = 1;
+const pressed = new Map();  // midi -> laikas
+const particles = [], popups = [];
+let wakeLock = null;
+
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+
+function buildKeyboard(notes) {
+  let lo = Math.min(...notes.map(n => n.m)) - 2, hi = Math.max(...notes.map(n => n.m)) + 2;
+  while (isBlack(lo)) lo--; while (isBlack(hi)) hi++;
+  const countWhite = () => { let c = 0; for (let m = lo; m <= hi; m++) if (!isBlack(m)) c++; return c; };
+  let flip = false;
+  while (countWhite() < 15) { if (flip) { lo--; while (isBlack(lo)) lo--; } else { hi++; while (isBlack(hi)) hi++; } flip = !flip; }
+  return { lo, hi };
+}
+function layout() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!G) return;
+  const whites = []; for (let m = G.kb.lo; m <= G.kb.hi; m++) if (!isBlack(m)) whites.push(m);
+  const kbH = Math.max(110, Math.min(H * 0.3, 240));
+  const ww = W / whites.length, bw = ww * 0.62;
+  const keys = {};
+  whites.forEach((m, i) => keys[m] = { m, x: i * ww, w: ww, black: false });
+  for (let m = G.kb.lo; m <= G.kb.hi; m++) if (isBlack(m)) {
+    const left = keys[m - 1]; if (left) keys[m] = { m, x: left.x + ww - bw / 2, w: bw, black: true };
+  }
+  G.keys = keys; G.kbH = kbH; G.hitY = H - kbH; G.ww = ww;
+  G.pxPerBeat = Math.max(55, Math.min(150, G.hitY / 6));
+}
+window.addEventListener('resize', () => { layout(); sizeSnow(); });
+
+function startGame(songId, mode) {
+  const song = allSongs().find(s => s.id === songId) || SONGS[0];
+  const parsed = parseSong(song);
+  G = {
+    song, mode, notes: parsed.notes, length: parsed.length,
+    kb: buildKeyboard(parsed.notes),
+    bpm: song.bpm * settings.tempo / 100,
+    t: -4, idx: 0, score: 0, streak: 0, bestStreak: 0, hits: 0, perfect: 0, wrong: 0, miss: 0,
+    waiting: false, paused: false, done: false, lastTick: 0, shake: 0, flashes: {},
+  };
+  particles.length = 0; popups.length = 0; pressed.clear();
+  $('hudTitle').textContent = song.emoji + ' ' + song.title + ' · ' + { listen: '👂 Klausyk', learn: '🐢 Mokykis', play: '🚀 Žaisk' }[mode];
+  $('hudStreak').style.display = mode === 'play' ? '' : 'none';
+  $('hudScore').style.display = mode === 'listen' ? 'none' : '';
+  $('result').classList.remove('active'); $('pauseOv').classList.remove('active');
+  showScreen('game');
+  layout(); updateHud();
+  lastFrame = performance.now();
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => wakeLock = l).catch(() => {}); } catch (e) {}
+}
+function endGame(toHome) {
+  G = null; if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  if (toHome) { showScreen('home'); renderSongs(); }
+}
+function updateHud() {
+  if (!G) return;
+  $('hudScore').textContent = '⭐ ' + G.score;
+  $('hudStreak').textContent = '🔥 ' + G.streak;
+  const doneCount = G.notes.filter(n => n.state).length;
+  $('progress').style.width = (100 * doneCount / G.notes.length) + '%';
+}
+
+/* ---------- Įvestis ---------- */
+function noteOn(m, src) {
+  pressed.set(m, performance.now());
+  if (src !== 'midi') playTone(m, 0.5);
+  if (recording) { recording.events.push({ m, t: performance.now() }); showRecLive(m); return; }          // pianinas skamba pats, planšetė groja tik ekrano klavišus
+  if (!G || G.paused || G.done || G.mode === 'listen') return;
+  const bps = G.bpm / 60;
+  const next = G.notes[G.idx];
+  if (!next) return;
+  if (G.mode === 'learn') {
+    if (next.m === m && next.start - G.t <= 1.5) {
+      hitNote(next, true);
+    } else {
+      G.wrong++; G.shake = 0.25; G.streak = 0;
+      addPopup(keyCenter(m), G.hitY - 30, '🙈', '#fff');
+    }
+  } else if (G.mode === 'play') {
+    const errSec = Math.abs(G.t - next.start) / bps;
+    if (next.m === m && errSec < 0.32) hitNote(next, errSec < 0.13);
+    else { G.wrong++; G.streak = 0; G.shake = 0.15; }
+  }
+  updateHud();
+}
+function noteOff(m) { pressed.delete(m); }
+
+const PRAISE = ['Puiku!', 'Šaunu!', 'Super!', 'Valio!', 'Nuostabu!', 'Bravo!'];
+function hitNote(n, perfect) {
+  n.state = 1; G.idx++; G.hits++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+  if (perfect) G.perfect++;
+  G.score += (perfect ? 10 : 5) + Math.min(G.streak, 20);
+  const x = keyCenter(n.m);
+  burst(x, G.hitY, PC_COLORS[n.m % 12], perfect ? 18 : 10);
+  if (G.streak > 0 && G.streak % 5 === 0) addPopup(x, G.hitY - 60, PRAISE[(G.streak / 5) % PRAISE.length], '#ffd166', 1.4);
+  else if (perfect && G.mode === 'play') addPopup(x, G.hitY - 40, 'Tobula!', '#9ef01a');
+}
+function keyCenter(m) { const k = G && G.keys[m]; return k ? k.x + k.w / 2 : W / 2; }
+
+// Ekrano klaviatūra (kelių pirštų lietimas)
+const activePointers = new Map();
+function keyAt(x, y) {
+  if (!G || y < G.hitY) return null;
+  for (const k of Object.values(G.keys)) if (k.black && x >= k.x && x <= k.x + k.w && y <= G.hitY + G.kbH * 0.62) return k.m;
+  for (const k of Object.values(G.keys)) if (!k.black && x >= k.x && x < k.x + k.w) return k.m;
+  return null;
+}
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); ensureAudio();
+  const r = cv.getBoundingClientRect(); const m = keyAt(e.clientX - r.left, e.clientY - r.top);
+  if (m !== null) { activePointers.set(e.pointerId, m); noteOn(m, 'touch'); }
+});
+const release = e => { const m = activePointers.get(e.pointerId); if (m !== undefined) { noteOff(m); activePointers.delete(e.pointerId); } };
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release); cv.addEventListener('pointerleave', release);
+
+// Kompiuterio klaviatūra (bandymui): A S D F G H J K = baltieji, W E T Y U = juodieji
+const KEYMAP = { a:0, w:1, s:2, e:3, d:4, f:5, t:6, g:7, y:8, h:9, u:10, j:11, k:12, o:13, l:14, p:15, ';':16 };
+window.addEventListener('keydown', e => {
+  if (e.repeat || !G) return;
+  if (e.key === 'Escape') { togglePause(); return; }
+  const off = KEYMAP[e.key.toLowerCase()]; if (off === undefined) return;
+  const base = 12 * Math.floor(G.kb.lo / 12) + (G.kb.lo % 12 > 7 ? 12 : 0);
+  noteOn(base + off, 'kbd');
+});
+window.addEventListener('keyup', e => {
+  if (!G) return; const off = KEYMAP[e.key.toLowerCase()]; if (off === undefined) return;
+  const base = 12 * Math.floor(G.kb.lo / 12) + (G.kb.lo % 12 > 7 ? 12 : 0);
+  noteOff(base + off);
+});
+
+/* ---------- Efektai ---------- */
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI * Math.random(), sp = 120 + Math.random() * 260;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color, star: Math.random() < 0.5, size: 5 + Math.random() * 7 });
+  }
+}
+function addPopup(x, y, text, color, scale = 1) { popups.push({ x, y, text, color, life: 1, scale }); }
+
+/* ---------- Pagrindinis ciklas ---------- */
+let lastFrame = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+  if (G && !G.paused && !G.done) update(dt);
+  if (G) draw(dt);
+  drawSnow(dt);
+  requestAnimationFrame(frame);
+}
+function update(dt) {
+  const bps = G.bpm / 60;
+  let nt = G.t + dt * bps;
+  // įskaita prieš pradžią
+  if (G.t < 0 && Math.floor(nt) > Math.floor(G.t) && nt < 0.01) playTick(Math.floor(nt) === -4);
+  const next = G.notes[G.idx];
+  if (G.mode === 'learn') {
+    if (next && nt >= next.start) { nt = next.start; G.waiting = true; } else G.waiting = false;
+  }
+  G.t = nt;
+  if (G.mode === 'play') {
+    while (G.idx < G.notes.length && (G.t - G.notes[G.idx].start) / bps > 0.32) {
+      G.notes[G.idx].state = 2; G.idx++; G.miss++; G.streak = 0; updateHud();
+    }
+  }
+  if (G.mode === 'listen') {
+    while (G.idx < G.notes.length && G.t >= G.notes[G.idx].start) {
+      const n = G.notes[G.idx]; const durSec = n.dur / bps;
+      if (!(settings.demoOnPiano && sendToPiano(n.m, durSec))) playTone(n.m, durSec);
+      n.state = 1; G.flashes[n.m] = durSec; burst(keyCenter(n.m), G.hitY, PC_COLORS[n.m % 12], 6);
+      G.idx++; updateHud();
+    }
+  }
+  for (const k in G.flashes) { G.flashes[k] -= dt; if (G.flashes[k] <= 0) delete G.flashes[k]; }
+  if (G.shake > 0) G.shake -= dt;
+  if (G.idx >= G.notes.length && G.t > G.length + 1) finish();
+}
+
+function finish() {
+  G.done = true;
+  if (G.mode === 'listen') {
+    $('resTitle').textContent = '🎶 Dabar tavo eilė!';
+    $('resText').textContent = 'Išgirdai dainą „' + G.song.title + '“. Pabandyk ją pagroti režimu 🐢 Mokykis!';
+    document.querySelectorAll('.bigstars span').forEach(s => s.classList.remove('on'));
+    document.querySelector('.bigstars').style.display = 'none';
+  } else {
+    document.querySelector('.bigstars').style.display = '';
+    const total = G.notes.length;
+    let stars;
+    if (G.mode === 'learn') {
+      const acc = G.hits / (G.hits + G.wrong);
+      stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
+      $('resText').textContent = `Pagrojai ${G.hits} natas! Klaidų: ${G.wrong}. Taškai: ${G.score}.`;
+    } else {
+      const acc = G.hits / total;
+      stars = acc >= 0.9 ? 3 : acc >= 0.65 ? 2 : acc >= 0.3 ? 1 : 0;
+      $('resText').textContent = `Pataikei ${G.hits} iš ${total} natų, ilgiausia serija 🔥 ${G.bestStreak}. Taškai: ${G.score}.`;
+    }
+    $('resTitle').textContent = ['Bandyk dar kartą! 💪', 'Gerai! 🙂', 'Labai gerai! 🎉', 'Tobula! 🏆'][stars];
+    if (stars > (bestStars[G.song.id] || 0)) { bestStars[G.song.id] = stars; store.set('stars', bestStars); }
+    const spans = document.querySelectorAll('.bigstars span');
+    spans.forEach(s => s.classList.remove('on'));
+    spans.forEach((s, i) => { if (i < stars) setTimeout(() => { s.classList.add('on'); playTone(76 + i * 4, .3, .7); }, 400 + i * 350); });
+    for (let i = 0; i < 6; i++) setTimeout(() => G && burst(Math.random() * W, H * 0.5, PC_COLORS[[0,2,4,5,7,9,11][i]], 25), i * 150);
+  }
+  playFanfare();
+  setTimeout(() => $('result').classList.add('active'), 700);
+}
+
+/* ---------- Piešimas ---------- */
+function roundRect(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function label(m) { return settings.labels === 'none' ? '' : NAMES[settings.labels][m % 12]; }
+
+function draw(dt) {
+  const now = performance.now() / 1000;
+  ctx.save();
+  if (G.shake > 0) ctx.translate(Math.sin(now * 80) * 6 * G.shake / 0.25, 0);
+  // fonas
+  const bg = ctx.createLinearGradient(0, 0, 0, G.hitY);
+  bg.addColorStop(0, '#081530'); bg.addColorStop(1, '#173564');
+  ctx.fillStyle = bg; ctx.fillRect(-10, 0, W + 20, G.hitY);
+  // takeliai
+  for (const k of Object.values(G.keys)) {
+    if (k.black) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(k.x, 0, k.w, G.hitY); }
+    else if (k.m % 12 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(k.x, 0, 1, G.hitY); }
+  }
+  const next = G.notes[G.idx];
+  // krentančios natos
+  const ppb = G.pxPerBeat;
+  for (let i = 0; i < G.notes.length; i++) {
+    const n = G.notes[i]; const k = G.keys[n.m]; if (!k) continue;
+    const yBottom = G.hitY - (n.start - G.t) * ppb;
+    const h = Math.max(22, n.dur * ppb - 6);
+    const yTop = yBottom - h;
+    if (yTop > G.hitY + 5 || yBottom < -10) continue;
+    if (n.state === 1 && G.mode !== 'listen') continue;
+    const pad = k.black ? 1 : k.w * 0.08;
+    const x = k.x + pad, w = k.w - pad * 2;
+    const col = PC_COLORS[n.m % 12];
+    ctx.globalAlpha = n.state === 2 ? 0.3 : (n.state === 1 ? Math.max(0, 1 - (G.t - n.start - n.dur)) : 1);
+    if (n === next && G.mode !== 'listen') { ctx.shadowColor = '#fff'; ctx.shadowBlur = 18 + 8 * Math.sin(now * 8); }
+    ctx.fillStyle = n.state === 2 ? '#777' : col;
+    roundRect(x, yTop, w, Math.min(h, G.hitY - yTop), Math.min(14, w / 3)); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = n === next && G.mode !== 'listen' ? 4 : 2; ctx.strokeStyle = n === next && G.mode !== 'listen' ? '#fff' : 'rgba(255,255,255,0.55)'; ctx.stroke();
+    const txt = label(n.m);
+    if (txt && yBottom - 4 < G.hitY + 2) {
+      ctx.fillStyle = '#1a1a2e'; ctx.font = `bold ${Math.min(20, w * 0.42)}px Trebuchet MS, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(txt, x + w / 2, Math.min(yBottom, G.hitY) - 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // smūgio linija
+  const glow = G.waiting ? 0.6 + 0.4 * Math.sin(now * 6) : 0.5;
+  ctx.fillStyle = `rgba(255,209,102,${glow})`; ctx.fillRect(0, G.hitY - 4, W, 4);
+  // laukimo užuomina
+  if (G.mode === 'learn' && G.waiting && next) {
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const t = label(next.m) ? `Spausk ${label(next.m)}! 👇` : 'Spausk šviečiantį klavišą! 👇';
+    const x = Math.max(110, Math.min(W - 110, keyCenter(next.m)));
+    ctx.fillText(t, x, G.hitY - Math.max(40, next.dur * ppb) - 14);
+  }
+  drawKeyboard(now, next);
+  // dalelės
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.life -= dt * 1.4; if (p.life <= 0) { particles.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt;
+    ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+    if (p.star) { ctx.font = `${p.size * 2.4}px serif`; ctx.textAlign = 'center'; ctx.fillText('⭐', p.x, p.y); }
+    else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  for (let i = popups.length - 1; i >= 0; i--) {
+    const p = popups[i]; p.life -= dt * 0.9; if (p.life <= 0) { popups.splice(i, 1); continue; }
+    p.y -= 40 * dt; ctx.globalAlpha = Math.min(1, p.life * 2);
+    ctx.font = `bold ${Math.round(30 * p.scale)}px Trebuchet MS, sans-serif`; ctx.textAlign = 'center';
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(p.text, p.x, p.y);
+    ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+  }
+  ctx.globalAlpha = 1;
+  // atskaita
+  if (G.t < 0) {
+    const c = Math.ceil(-G.t);
+    ctx.font = 'bold 120px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 8; ctx.strokeStyle = '#b5541b'; ctx.strokeText(c, W / 2, G.hitY / 2);
+    ctx.fillStyle = '#ffd166'; ctx.fillText(c, W / 2, G.hitY / 2);
+    ctx.textBaseline = 'alphabetic';
+  }
+  ctx.restore();
+}
+function drawKeyboard(now, next) {
+  const y0 = G.hitY, kh = G.kbH;
+  ctx.fillStyle = '#222'; ctx.fillRect(0, y0, W, kh);
+  const target = (G.mode !== 'listen' && next && next.start - G.t < 2) ? next.m : null;
+  const isDown = m => pressed.has(m) || G.flashes[m] !== undefined;
+  const pulse = 0.5 + 0.5 * Math.sin(now * 7);
+  for (const k of Object.values(G.keys)) if (!k.black) {
+    const col = PC_COLORS[k.m % 12];
+    ctx.fillStyle = isDown(k.m) ? col : '#fdfdf8';
+    roundRect(k.x + 1, y0, k.w - 2, kh - 2, 6); ctx.fill();
+    if (k.m === target && !isDown(k.m)) {
+      ctx.globalAlpha = 0.35 + 0.45 * pulse; ctx.fillStyle = col; roundRect(k.x + 1, y0, k.w - 2, kh - 2, 6); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    // spalvota juostelė apačioje
+    ctx.fillStyle = col; ctx.fillRect(k.x + 4, y0 + kh - 14, k.w - 8, 8);
+    const txt = label(k.m);
+    if (txt) {
+      ctx.fillStyle = '#334'; ctx.font = `bold ${Math.min(18, k.w * 0.38)}px Trebuchet MS, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(txt, k.x + k.w / 2, y0 + kh - 22);
+    }
+    if (k.m === 60) { ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(k.x + k.w / 2, y0 + kh * 0.5, 4, 0, 7); ctx.fill(); }
+  }
+  for (const k of Object.values(G.keys)) if (k.black) {
+    ctx.fillStyle = isDown(k.m) ? PC_COLORS[k.m % 12] : '#1b1b1f';
+    roundRect(k.x, y0, k.w, kh * 0.62, 5); ctx.fill();
+    if (k.m === target && !isDown(k.m)) {
+      ctx.globalAlpha = 0.4 + 0.5 * pulse; ctx.fillStyle = PC_COLORS[k.m % 12]; roundRect(k.x, y0, k.w, kh * 0.62, 5); ctx.fill(); ctx.globalAlpha = 1;
+    }
+  }
+  if (target !== null) {
+    const x = keyCenter(target);
+    ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('👇', x, y0 + kh * 0.42 + Math.sin(now * 7) * 5);
+  }
+}
+
+/* ---------- Mygtukai ---------- */
+function togglePause(force) {
+  if (!G || G.done) return;
+  G.paused = force !== undefined ? force : !G.paused;
+  $('pauseOv').classList.toggle('active', G.paused);
+}
+$('pauseBtn').onclick = () => togglePause(true);
+$('resumeBtn').onclick = () => { togglePause(false); lastFrame = performance.now(); };
+$('restartBtn').onclick = () => { const s = G.song.id, m = G.mode; endGame(false); startGame(s, m); };
+$('quitBtn').onclick = () => { $('pauseOv').classList.remove('active'); endGame(true); };
+$('backBtn').onclick = () => endGame(true);
+$('againBtn').onclick = () => { const s = G.song.id, m = G.mode; endGame(false); startGame(s, m); };
+$('homeBtn').onclick = () => { $('result').classList.remove('active'); endGame(true); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) togglePause(true); });
+
+/* ============================== Mano daina ============================== */
+let editing = null, recording = null, metro = null;
+function openEditor(song) {
+  editing = song;
+  $('edTitle').value = song ? song.title : '';
+  $('edBpm').value = song ? song.bpm : 100;
+  $('edNotes').value = song ? song.notes : '';
+  $('edErr').textContent = ''; $('recLive').textContent = '';
+  $('edCancel').textContent = song ? '🗑 Ištrinti' : 'Atšaukti';
+  $('editor').classList.add('active');
+}
+function closeEditor() { stopRecording(false); stopMic(false); stopMetro(); $('editor').classList.remove('active'); editing = null; }
+function showRecLive(m) {
+  const names = recording.events.slice(-12).map(e => NAMES.lt[e.m % 12]);
+  $('recLive').textContent = '🎵 ' + names.join(' ') + `  (${recording.events.length})`;
+}
+function startMetro() {
+  stopMetro(); ensureAudio();
+  const bpm = Math.max(40, Math.min(200, +$('edBpm').value || 100)); let n = 0;
+  metro = setInterval(() => playTick(n++ % 4 === 0), 60000 / bpm);
+  $('metroBtn').textContent = '🥁 Metronomas: įj.';
+}
+function stopMetro() { if (metro) clearInterval(metro); metro = null; $('metroBtn').textContent = '🥁 Metronomas: išj.'; }
+$('metroBtn').onclick = () => metro ? stopMetro() : startMetro();
+function stopRecording(apply) {
+  if (!recording) return;
+  const ev = recording.events; recording = null;
+  $('recBtn').classList.remove('rec'); $('recBtn').textContent = '⏺ Įrašyti grojant';
+  if (!apply || ev.length < 2) { if (apply) $('edErr').textContent = 'Įrašyta per mažai natų. Pabandykite dar kartą.'; return; }
+  const bpm = Math.max(40, Math.min(200, +$('edBpm').value || 100));
+  $('edNotes').value = eventsToNotes(ev.map(e => ({ m: e.m, t: e.t / 1000, end: null })), bpm);
+  $('recLive').textContent = `✅ Užrašyta ${ev.length} natų. Galite išsaugoti arba pataisyti.`;
+}
+$('recBtn').onclick = () => {
+  ensureAudio();
+  if (recording) { stopRecording(true); stopMetro(); return; }
+  if (!midiAccess) connectMidi();
+  recording = { events: [] };
+  $('recBtn').classList.add('rec'); $('recBtn').textContent = '⏹ Baigti įrašymą';
+  $('recLive').textContent = '🎹 Grokite melodiją pianinu (po vieną natą)...';
+  $('edErr').textContent = '';
+};
+/* ---------- Natų atpažinimas iš garso ---------- */
+const TARGET_SR = 11025, FRAME = 1024, HOP = 256;
+// Normalizuota autokoreliacija (McLeod metodas). Grąžina {m, rms} arba null.
+function detectPitch(buf, sr) {
+  const N = buf.length; let rms = 0;
+  for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / N);
+  if (rms < 0.01) return { m: null, rms };
+  const minLag = Math.floor(sr / 1100), maxLag = Math.min(N - 2, Math.floor(sr / 75));
+  const nsdf = new Float32Array(maxLag + 2);
+  for (let lag = minLag; lag <= maxLag + 1; lag++) {
+    let ac = 0, en = 0;
+    for (let i = 0; i < N - lag; i++) { const a = buf[i], b = buf[i + lag]; ac += a * b; en += a * a + b * b; }
+    nsdf[lag] = en > 0 ? 2 * ac / en : 0;
+  }
+  let maxV = 0; const peaks = [];
+  let lag = minLag; while (lag <= maxLag && nsdf[lag] > 0) lag++;          // pirmas nulio kirtimas
+  for (; lag <= maxLag; lag++) if (nsdf[lag] > nsdf[lag - 1] && nsdf[lag] >= nsdf[lag + 1] && nsdf[lag] > 0) { peaks.push(lag); maxV = Math.max(maxV, nsdf[lag]); }
+  if (maxV < 0.75) return { m: null, rms };
+  const L = peaks.find(l => nsdf[l] >= 0.9 * maxV);
+  const a = nsdf[L - 1], b = nsdf[L], c = nsdf[L + 1], den = a - 2 * b + c;
+  const exact = L + (den !== 0 ? 0.5 * (a - c) / den : 0);
+  const f = sr / exact, m = Math.round(69 + 12 * Math.log2(f / 440));
+  return { m: (m >= 36 && m <= 96) ? m : null, rms };
+}
+// Paverčia kadrų seką į natas (pradžia, pabaiga sekundėmis)
+function makeTracker() {
+  const tr = { events: [], cur: null, cand: null, candT: 0, guard: 0, hist: [] };
+  tr.push = (t, m, rms) => {
+    if (m !== tr.cand) { tr.cand = m; tr.candT = t; }
+    if (t - tr.candT >= 0.06 && tr.cand !== tr.cur) {
+      if (tr.cur !== null) tr.events[tr.events.length - 1].end = tr.candT;
+      tr.cur = tr.cand; tr.guard = t;
+      if (tr.cur !== null) tr.events.push({ m: tr.cur, t: tr.candT, end: null });
+    } else if (tr.cur !== null && m === tr.cur) {    // ta pati nata paspausta dar kartą: garsumas vėl šokteli
+      const old = tr.hist.length >= 3 ? tr.hist[tr.hist.length - 3] : rms;
+      if (rms > old * 1.3 && rms - old > 0.02 && t - tr.guard > 0.15) {
+        tr.events[tr.events.length - 1].end = t; tr.events.push({ m, t, end: null }); tr.guard = t;
+      }
+    }
+    tr.hist.push(rms); if (tr.hist.length > 5) tr.hist.shift();
+  };
+  tr.finish = (t) => { const l = tr.events[tr.events.length - 1]; if (l && l.end === null) l.end = t; return tr.events.filter(e => e.end - e.t >= 0.07); };
+  return tr;
+}
+function downsample(data, sr) {
+  const f = Math.max(1, Math.round(sr / TARGET_SR)), out = new Float32Array(Math.floor(data.length / f));
+  for (let i = 0; i < out.length; i++) { let s = 0; for (let j = 0; j < f; j++) s += data[i * f + j]; out[i] = s / f; }
+  return { data: out, sr: sr / f };
+}
+const midiName = m => NAMES.en[((m % 12) + 12) % 12].replace('♯', '#') + (Math.floor(m / 12) - 1);
+// Įvykius (t ir end sekundėmis) paverčia į natų tekstą
+function eventsToNotes(ev, bpm) {
+  if (!ev.length) return '';
+  const med = ev.map(e => e.m).sort((a, b) => a - b)[Math.floor(ev.length / 2)];
+  let shift = 0; while (med + shift < 58) shift += 12; while (med + shift > 74) shift -= 12;   // patogi oktava
+  const q = 0.5, bps = bpm / 60, out = [];
+  const qz = x => Math.round(x / q) * q;
+  for (let i = 0; i < ev.length; i++) {
+    const nextT = i + 1 < ev.length ? ev[i + 1].t : null;
+    const end = ev[i].end != null ? ev[i].end : (nextT != null ? nextT : ev[i].t + 2 / bps);
+    let slot = nextT != null ? (nextT - ev[i].t) * bps : (end - ev[i].t) * bps;
+    let d = Math.max(q, qz(Math.min(slot, (end - ev[i].t) * bps + q / 2)));
+    slot = Math.max(d, qz(slot));
+    if (slot - d < 2) d = slot;                       // trumpos pauzės (pvz. užgęstantis pianino garsas) prijungiamos prie natos
+    d = Math.min(d, 4);
+    out.push(midiName(ev[i].m + shift), d);
+    const rest = Math.min(4, slot - d);
+    if (rest >= q && nextT != null) out.push('R', rest);
+  }
+  return out.join(' ');
+}
+async function analyzeFile(file) {
+  ensureAudio();
+  $('recLive').textContent = '⏳ Klausausi įrašo...';
+  try {
+    const buf = await actx.decodeAudioData(await file.arrayBuffer());
+    const mono = new Float32Array(buf.length);
+    for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) mono[i] += d[i] / buf.numberOfChannels; }
+    const { data, sr } = downsample(mono, buf.sampleRate);
+    const tr = makeTracker(); const total = data.length;
+    for (let pos = 0; pos + FRAME <= total; pos += HOP) {
+      const r = detectPitch(data.subarray(pos, pos + FRAME), sr);
+      tr.push(pos / sr, r.m, r.rms);
+      if ((pos / HOP) % 400 === 0) { $('recLive').textContent = `⏳ Klausausi įrašo... ${Math.round(100 * pos / total)}%`; await new Promise(r => setTimeout(r, 0)); }
+    }
+    finishDetection(tr.finish(total / sr));
+  } catch (e) { $('recLive').textContent = ''; $('edErr').textContent = '⚠️ Nepavyko perskaityti šio failo. Pabandykite mp3, m4a arba wav.'; }
+}
+function finishDetection(ev) {
+  if (ev.length < 2) { $('recLive').textContent = ''; $('edErr').textContent = '⚠️ Neradau melodijos. Pabandykite įrašą, kuriame skamba tik melodija.'; return; }
+  const bpm = Math.max(40, Math.min(200, +$('edBpm').value || 100));
+  $('edNotes').value = eventsToNotes(ev, bpm);
+  $('recLive').textContent = `✅ Atpažinau ${ev.length} natų. Paspauskite 💾 Išsaugoti ir pabandykite 👂 Klausyk.`;
+}
+let mic = null;
+async function startMic() {
+  ensureAudio();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const src = actx.createMediaStreamSource(stream), an = actx.createAnalyser(); an.fftSize = 4096; src.connect(an);
+    const raw = new Float32Array(an.fftSize), tr = makeTracker(), t0 = performance.now();
+    mic = { stream, tr, t0, timer: setInterval(() => {
+      an.getFloatTimeDomainData(raw);
+      const { data, sr } = downsample(raw, actx.sampleRate);
+      const r = detectPitch(data.subarray(data.length - FRAME > 0 ? data.length - FRAME : 0), sr);
+      const t = (performance.now() - t0) / 1000;
+      tr.push(t, r.m, r.rms);
+      const names = tr.events.slice(-12).map(e => NAMES.lt[e.m % 12]);
+      $('recLive').textContent = '🎙 ' + (names.join(' ') || 'Klausausi... paleiskite melodiją') + (r.m !== null ? '  ♪' : '');
+    }, 23) };
+    $('micBtn').classList.add('rec'); $('micBtn').textContent = '⏹ Baigti klausytis';
+    $('edErr').textContent = '';
+  } catch (e) { $('edErr').textContent = '⚠️ Nepavyko įjungti mikrofono. Leiskite naršyklei jį naudoti.'; }
+}
+function stopMic(apply) {
+  if (!mic) return;
+  clearInterval(mic.timer); mic.stream.getTracks().forEach(t => t.stop());
+  const ev = mic.tr.finish((performance.now() - mic.t0) / 1000); mic = null;
+  $('micBtn').classList.remove('rec'); $('micBtn').textContent = '🎙 Klausytis mikrofonu';
+  if (apply) finishDetection(ev);
+}
+$('micBtn').onclick = () => mic ? stopMic(true) : startMic();
+$('fileBtn').onclick = () => $('fileIn').click();
+$('fileIn').onchange = e => { const f = e.target.files[0]; if (f) analyzeFile(f); e.target.value = ''; };
+// Perkelia melodiją taip, kad būtų kuo mažiau juodų klavišų
+$('easyBtn').onclick = () => {
+  const tok = $('edNotes').value.trim().split(/\s+/); if (tok.length < 2) return;
+  const ms = []; for (let i = 0; i < tok.length; i += 2) ms.push(/^r$/i.test(tok[i]) ? null : noteToMidi(tok[i]));
+  if (ms.some(m => m === undefined)) return;
+  let best = 0, bestCount = Infinity;
+  for (let sh = -6; sh <= 5; sh++) { const c = ms.filter(m => m !== null && isBlack(m + sh)).length; if (c < bestCount || (c === bestCount && Math.abs(sh) < Math.abs(best))) { bestCount = c; best = sh; } }
+  for (let i = 0; i < tok.length; i += 2) if (ms[i / 2] !== null) tok[i] = midiName(ms[i / 2] + best);
+  $('edNotes').value = tok.join(' ');
+  $('recLive').textContent = bestCount === 0 ? '⬜ Dabar visos natos ant baltų klavišų!' : `⬜ Juodų klavišų liko: ${bestCount}`;
+};
+
+$('edSave').onclick = () => {
+  stopMic(true);
+  stopRecording(true);
+  const title = $('edTitle').value.trim() || 'Mano daina';
+  const notes = $('edNotes').value.trim();
+  const err = validateNotes(notes);
+  if (err) { $('edErr').textContent = '⚠️ ' + err; return; }
+  const bpm = Math.max(40, Math.min(200, +$('edBpm').value || 100));
+  const song = { id: editing ? editing.id : 'c' + Date.now(), emoji: '🎤', title, sub: 'Mano daina', level: 2, bpm, notes, custom: true };
+  customSongs = customSongs.filter(s => s.id !== song.id).concat(song);
+  store.set('custom', customSongs);
+  selectedSong = song.id; store.set('song', song.id);
+  closeEditor(); renderSongs();
+};
+$('edCancel').onclick = () => {
+  if (editing && confirm('Ištrinti dainą „' + editing.title + '“?')) {
+    customSongs = customSongs.filter(s => s.id !== editing.id); store.set('custom', customSongs);
+    if (selectedSong === editing.id) selectedSong = 'trys';
+  }
+  closeEditor(); renderSongs();
+};
+
+/* ============================== Sniegas ============================== */
+const snowCv = $('snow'), sctx = snowCv.getContext('2d');
+const flakes = [];
+function sizeSnow() {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  snowCv.width = innerWidth * d; snowCv.height = innerHeight * d; sctx.setTransform(d, 0, 0, d, 0, 0);
+}
+for (let i = 0; i < 70; i++) flakes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 3, s: 20 + Math.random() * 40, w: Math.random() * 6 });
+function drawSnow(dt) {
+  sctx.clearRect(0, 0, innerWidth, innerHeight);
+  const inGame = !!G;
+  sctx.fillStyle = 'rgba(255,255,255,0.8)';
+  for (const f of flakes) {
+    f.y += f.s * dt; f.w += dt; f.x += Math.sin(f.w) * 0.3;
+    if (f.y > innerHeight) { f.y = -5; f.x = Math.random() * innerWidth; }
+    if (inGame) continue;
+    sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); sctx.fill();
+  }
+}
+
+/* ============================== Paleidimas ============================== */
+sizeSnow(); initSettingsUI(); renderSongs(); updateMidiStatus();
+// Jei leidimas MIDI jau buvo suteiktas anksčiau, prisijungiame automatiškai
+if (navigator.permissions && navigator.requestMIDIAccess) {
+  navigator.permissions.query({ name: 'midi' }).then(p => { if (p.state === 'granted') connectMidi(); }).catch(() => {});
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
