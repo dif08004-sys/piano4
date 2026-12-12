@@ -43,3 +43,8 @@ Taip galima mokytis ir autorių teisių saugomų dainų (pvz. „Last Christmas�
 - Geriausiai veikia, kai skamba viena melodija (pianinas, fleita, niūniavimas). Dainos su būgnais ir pritarimu atpažįstamos prastai.
 - **⚪ Mažiau juodų klavišų**: perkelia melodiją taip, kad vaikams reikėtų spausti kuo daugiau baltų klavišų.
 - Atpažintas natas galima pataisyti teksto lauke.
+
+## ✋ Dešinė, kairė arba abi rankos
+Pradžios ekrane pasirinkite **Ranka**: 👉 Dešinė (melodija), 👈 Kairė (bosas) arba 🙌 Abi.
+Kairės rankos partija sudaroma automatiškai: kiekvieno takto pradžioje vienas boso garsas (akordo pagrindas).
+Kai grojama viena ranka, kitos rankos partiją programėlė pagroja pati. Tai veikia ir su „Mano daina“.

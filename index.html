@@ -130,6 +130,11 @@
   </div>
 
   <div class="panel settings">
+    <label>Ranka:
+      <span class="seg" id="handSeg">
+        <button data-v="R">👉 Dešinė</button><button data-v="L">👈 Kairė</button><button data-v="B">🙌 Abi</button>
+      </span>
+    </label>
     <label>Natų vardai:
       <span class="seg" id="labelSeg">
         <button data-v="lt" class="on">Do Re Mi</button><button data-v="en">C D E</button><button data-v="none">Be</button>
@@ -232,6 +237,7 @@
       <li>👂 <b>Klausyk</b> – išgirsk dainą ir pamatyk, kurie klavišai spaudžiami.</li>
       <li>🐢 <b>Mokykis</b> – natos krenta ir sustoja, kol paspausi teisingą klavišą. Šviečiantis klavišas parodo, kurį spausti.</li>
       <li>🚀 <b>Žaisk</b> – grok kartu su muzika. Kuo tiksliau, tuo daugiau taškų!</li>
+      <li>✋ <b>Ranka</b>: pasirink 👉 dešinę (melodija), 👈 kairę (bosas) arba 🙌 abi. Kitos rankos partiją programėlė pagros pati. Kairės rankos natos krenta su punktyriniu kraštu.</li>
       <li>Kiekviena spalva – vis kita nata: <span style="color:#ff4d4d">Do</span>, <span style="color:#ff9f1c">Re</span>, <span style="color:#ffd93d">Mi</span>, <span style="color:#4cd964">Fa</span>, <span style="color:#33c3ff">Sol</span>, <span style="color:#7d8bff">La</span>, <span style="color:#c77dff">Si</span>.</li>
       <li>Už kiekvieną dainą gali gauti iki 3 žvaigždučių. Žvaigždutės papuošia tavo eglutę! 🎄</li>
     </ul>
@@ -253,9 +259,9 @@ const SONGS = [
     notes: 'C4 1 D4 1 E4 1 F4 1 G4 2 R 2 G4 1 F4 1 E4 1 D4 1 C4 2' },
   { id: 'jingle', emoji: '🛷', title: 'Skamba varpeliai', sub: 'Jingle Bells – visa daina su įžanga', level: 2, bpm: 120,
     notes: 'G4 1 C5 1 E5 1 G5 1 E5 1 C5 1 G4 2 G4 1 E5 1 D5 1 C5 1 G4 3 G4 .5 G4 .5 G4 1 E5 1 D5 1 C5 1 A4 4 A4 1 F5 1 E5 1 D5 1 B4 4 G5 1 G5 1 F5 1 D5 1 E5 4 G4 1 E5 1 D5 1 C5 1 G4 4 G4 1 E5 1 D5 1 C5 1 A4 3 A4 1 A4 1 F5 1 E5 1 D5 1 G5 1 G5 1 G5 1 G5 1 A5 1 G5 1 F5 1 D5 1 C5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 G5 1 G5 1 F5 1 D5 1 C5 4 G4 1 E5 1 D5 1 C5 1 G4 3 G4 .5 G4 .5 G4 1 E5 1 D5 1 C5 1 A4 4 A4 1 F5 1 E5 1 D5 1 B4 4 G5 1 G5 1 F5 1 D5 1 E5 4 G4 1 E5 1 D5 1 C5 1 G4 4 G4 1 E5 1 D5 1 C5 1 A4 3 A4 1 A4 1 F5 1 E5 1 D5 1 G5 1 G5 1 G5 1 G5 1 A5 1 G5 1 F5 1 D5 1 C5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 G5 1 G5 1 F5 1 D5 1 C5 4' },
-  { id: 'eglute', emoji: '🎄', title: 'O, eglute', sub: 'O Tannenbaum – du posmai', level: 2, bpm: 90,
+  { id: 'eglute', meter: 3, pickup: 1, emoji: '🎄', title: 'O, eglute', sub: 'O Tannenbaum – du posmai', level: 2, bpm: 90,
     notes: 'G3 1 C4 .75 C4 .25 C4 1.5 D4 .5 E4 .75 E4 .25 E4 1.5 E4 .5 D4 .5 E4 .5 F4 1 B3 1 D4 1 C4 1 G4 1 G4 .5 E4 .5 A4 1.5 G4 .5 G4 .5 F4 .5 F4 1.5 F4 .5 F4 .5 D4 .5 G4 1.5 F4 .5 F4 .5 E4 .5 E4 1 G3 1 C4 .75 C4 .25 C4 1.5 D4 .5 E4 .75 E4 .25 E4 1.5 E4 .5 D4 .5 E4 .5 F4 1 B3 1 D4 1 C4 3 G3 1 C4 .75 C4 .25 C4 1.5 D4 .5 E4 .75 E4 .25 E4 1.5 E4 .5 D4 .5 E4 .5 F4 1 B3 1 D4 1 C4 1 G4 1 G4 .5 E4 .5 A4 1.5 G4 .5 G4 .5 F4 .5 F4 1.5 F4 .5 F4 .5 D4 .5 G4 1.5 F4 .5 F4 .5 E4 .5 E4 1 G3 1 C4 .75 C4 .25 C4 1.5 D4 .5 E4 .75 E4 .25 E4 1.5 E4 .5 D4 .5 E4 .5 F4 1 B3 1 D4 1 C4 2' },
-  { id: 'wish', emoji: '🎁', title: 'Linksmų Kalėdų!', sub: 'We Wish You a Merry Christmas', level: 2, bpm: 120,
+  { id: 'wish', meter: 3, pickup: 1, emoji: '🎁', title: 'Linksmų Kalėdų!', sub: 'We Wish You a Merry Christmas', level: 2, bpm: 120,
     notes: 'G4 1 C5 1 C5 .5 D5 .5 C5 .5 B4 .5 A4 1 A4 1 A4 1 D5 1 D5 .5 E5 .5 D5 .5 C5 .5 B4 1 G4 1 G4 1 ' +
            'E5 1 E5 .5 F5 .5 E5 .5 D5 .5 C5 1 A4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 2 ' +
            'G4 1 C5 1 C5 1 C5 1 B4 2 B4 1 C5 1 B4 1 A4 1 G4 2 D5 1 E5 1 D5 1 C5 1 G5 1 G4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 2 ' +
@@ -264,16 +270,16 @@ const SONGS = [
     notes: 'C5 1 B4 .75 A4 .25 G4 1.5 F4 .5 E4 1 D4 1 C4 1.5 G4 .5 A4 1.5 A4 .5 B4 1.5 B4 .5 C5 3 ' +
            'C5 .5 C5 .5 B4 .5 A4 .5 G4 .5 G4 .75 F4 .25 E4 .5 C5 .5 C5 .5 B4 .5 A4 .5 G4 .5 G4 .75 F4 .25 E4 .5 ' +
            'C5 .5 A4 1 G4 .75 F4 .25 E4 .5 F4 .5 E4 1 D4 1 C4 2' },
-  { id: 'campanella', emoji: '🛎️', title: 'Varpelis', sub: 'La Campanella (Paganini / Lisztas), supaprastinta', level: 3, bpm: 120,
+  { id: 'campanella', meter: 3, emoji: '🛎️', title: 'Varpelis', sub: 'La Campanella (Paganini / Lisztas), supaprastinta', level: 3, bpm: 120,
     notes: 'E4 1 E5 1 D5 1 C5 1 C5 1 B4 1 A4 1 G#4 1 A4 1 B4 1 E4 1 E4 1 ' +
            'F4 1 E4 1 D4 1 C4 1 C4 1 B3 1 A3 1 G#3 1 A3 1 B3 1 E3 1 E4 1 ' +
            'E5 1 E5 1 D5 1 C5 1 C5 1 B4 1 A4 1 G#4 1 A4 1 B4 1 E4 1 E4 1 A4 3' },
-  { id: 'nocturne', emoji: '🌙', title: 'Noktiurnas', sub: 'F. Šopenas, op. 9 nr. 2, supaprastinta', level: 3, bpm: 100,
+  { id: 'nocturne', meter: 3, pickup: 1, emoji: '🌙', title: 'Noktiurnas', sub: 'F. Šopenas, op. 9 nr. 2, supaprastinta', level: 3, bpm: 100,
     notes: 'G4 1 E5 2 D5 1 E5 2 D5 1 C5 2 G4 3 ' +
            'E5 2 A4 1 A5 2 E5 1 G5 2 F5 3 ' +
            'F5 1 E5 1 D5 1 E5 2 B4 1 C5 2 A4 3 ' +
            'G4 1 B5 2 A5 1 G5 1 F5 1 E5 1 F5 2 A4 1 B4 1 C5 1 D5 1 C5 4' },
-  { id: 'silent', emoji: '🌟', title: 'Tyli naktis', sub: 'Silent Night', level: 3, bpm: 100,
+  { id: 'silent', meter: 3, emoji: '🌟', title: 'Tyli naktis', sub: 'Silent Night', level: 3, bpm: 100,
     notes: 'G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 ' +
            'A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 ' +
            'D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6' },
@@ -314,10 +320,72 @@ function parseSong(song) {
   const notes = []; let t = 0;
   for (let i = 0; i < tok.length; i += 2) {
     const d = parseFloat(tok[i + 1]);
-    if (!/^r$/i.test(tok[i])) notes.push({ m: noteToMidi(tok[i]), start: t, dur: d, state: 0 });
+    if (!/^r$/i.test(tok[i])) notes.push({ m: noteToMidi(tok[i]), start: t, dur: d, state: 0, hand: 'R' });
     t += d;
   }
-  return { notes, length: t };
+  const left = song.left ? parseLeft(song.left) : makeLeftHand(notes, t, song.meter || 4, song.pickup || 0);
+  const all = notes.concat(left).sort((a, b) => a.start - b.start || a.m - b.m);
+  return { notes: all, length: t };
+}
+function parseLeft(txt) {
+  const tok = txt.trim().split(/\s+/), out = []; let t = 0;
+  for (let i = 0; i < tok.length; i += 2) {
+    const d = parseFloat(tok[i + 1]);
+    if (!/^r$/i.test(tok[i])) out.push({ m: noteToMidi(tok[i]), start: t, dur: d, state: 0, hand: 'L' });
+    t += d;
+  }
+  return out;
+}
+/* Kairė ranka: kiekvieno takto pradžioje – vienas boso garsas (akordo pagrindas).
+   Akordas parenkamas pagal tai, kurios melodijos natos tame takte skamba. */
+function makeLeftHand(mel, length, meter, pickup) {
+  if (!mel.length) return [];
+  const pcDur = new Array(12).fill(0);
+  mel.forEach(n => pcDur[n.m % 12] += n.dur);
+  const MAJ = [0, 2, 4, 5, 7, 9, 11];
+  let key = 0, best = -1;
+  for (let k = 0; k < 12; k++) {
+    let sc = MAJ.reduce((a, d) => a + pcDur[(k + d) % 12], 0);
+    const lastPc = mel[mel.length - 1].m % 12;
+    if (lastPc === k || lastPc === (k + 9) % 12) sc += 0.5;
+    if (sc > best) { best = sc; key = k; }
+  }
+  // akordai: [pagrindas, intervalai, pirmenybė]
+  const ch = (r, iv, bonus) => ({ root: (key + r) % 12, pcs: iv.map(x => (key + r + x) % 12), bonus });
+  const minor = mel[mel.length - 1].m % 12 === (key + 9) % 12;   // daina baigiasi minoro tonika (pvz. La)
+  const CH = minor
+    ? [ch(0, [0, 4, 7], .3), ch(5, [0, 4, 7], .2), ch(7, [0, 4, 7], .2), ch(9, [0, 3, 7], .6),
+       ch(2, [0, 3, 7], .45), ch(4, [0, 3, 7], 0), ch(4, [0, 4, 7], .5)]
+    : [ch(0, [0, 4, 7], .6), ch(5, [0, 4, 7], .45), ch(7, [0, 4, 7, 10], .5), ch(9, [0, 3, 7], .3),
+       ch(2, [0, 3, 7], .1), ch(4, [0, 3, 7], 0), ch(4, [0, 4, 7], 0)];
+  const songMin = Math.min(...mel.map(n => n.m));
+  const top = Math.min(59, songMin - 3);
+  const bassOf = pc => { let m = top; while (((m % 12) + 12) % 12 !== pc) m--; return m < 33 ? m + 12 : m; };
+  const out = [];
+  const firstBar = pickup > 0 ? pickup : 0;
+  const bars = [];
+  for (let b = firstBar; b < length - 0.01; b += meter) bars.push(b);
+  bars.forEach((b, bi) => {
+    const e = Math.min(length, b + meter);
+    const w = new Array(12).fill(0);
+    mel.forEach(n => {
+      const ov = Math.min(e, n.start + n.dur) - Math.max(b, n.start);
+      if (ov > 0) w[n.m % 12] += ov + (Math.abs(n.start - b) < 0.01 ? 0.6 : 0);
+    });
+    if (w.every(x => x === 0)) return;
+    let pick = CH[0], ps = -1e9;
+    for (const c of CH) {
+      let sc = c.bonus;
+      for (let pc = 0; pc < 12; pc++) sc += c.pcs.includes(pc) ? w[pc] : -0.8 * w[pc];
+      if (sc > ps) { ps = sc; pick = c; }
+    }
+    if (bi === bars.length - 1) {     // pabaiga – toninis akordas
+      const lastPc = mel[mel.length - 1].m % 12;
+      pick = lastPc === (key + 9) % 12 ? CH[3] : CH[0];
+    }
+    out.push({ m: bassOf(pick.root), start: b, dur: e - b, state: 0, hand: 'L' });
+  });
+  return out;
 }
 
 /* ===================== Nustatymai ir išsaugojimas ===================== */
@@ -325,7 +393,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('kp_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('kp_' + k, JSON.stringify(v)); } catch (e) {} },
 };
-const settings = { labels: store.get('labels', 'lt'), tempo: store.get('tempo', 70), demoOnPiano: store.get('demoOnPiano', false) };
+const settings = { hand: store.get('hand', 'R'), labels: store.get('labels', 'lt'), tempo: store.get('tempo', 70), demoOnPiano: store.get('demoOnPiano', false) };
 let bestStars = store.get('stars', {});
 let selectedSong = store.get('song', 'trys');
 let customSongs = store.get('custom', []);
@@ -456,6 +524,10 @@ function renderTree() {
   svg.innerHTML = h;
 }
 function initSettingsUI() {
+  document.querySelectorAll('#handSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === settings.hand);
+    b.onclick = () => { settings.hand = b.dataset.v; store.set('hand', settings.hand); initSettingsUI(); };
+  });
   document.querySelectorAll('#labelSeg button').forEach(b => {
     b.classList.toggle('on', b.dataset.v === settings.labels);
     b.onclick = () => { settings.labels = b.dataset.v; store.set('labels', settings.labels); initSettingsUI(); };
@@ -515,15 +587,19 @@ window.addEventListener('resize', () => { layout(); sizeSnow(); });
 function startGame(songId, mode) {
   const song = allSongs().find(s => s.id === songId) || SONGS[0];
   const parsed = parseSong(song);
+  const hand = settings.hand;
+  parsed.notes.forEach(n => n.mine = mode !== 'listen' && (hand === 'B' || n.hand === hand));
+  const shown = mode === 'listen' ? parsed.notes : parsed.notes.filter(n => n.mine);
   G = {
-    song, mode, notes: parsed.notes, length: parsed.length,
-    kb: buildKeyboard(parsed.notes),
+    song, mode, hand, notes: parsed.notes, mine: shown, length: parsed.length,
+    kb: buildKeyboard(shown),
     bpm: song.bpm * settings.tempo / 100,
     t: -4, idx: 0, score: 0, streak: 0, bestStreak: 0, hits: 0, perfect: 0, wrong: 0, miss: 0,
     waiting: false, paused: false, done: false, lastTick: 0, shake: 0, flashes: {},
   };
   particles.length = 0; popups.length = 0; pressed.clear();
-  $('hudTitle').textContent = song.emoji + ' ' + song.title + ' · ' + { listen: '👂 Klausyk', learn: '🐢 Mokykis', play: '🚀 Žaisk' }[mode];
+  $('hudTitle').textContent = song.emoji + ' ' + song.title + ' · ' + { listen: '👂 Klausyk', learn: '🐢 Mokykis', play: '🚀 Žaisk' }[mode] +
+    (mode === 'listen' ? '' : ' · ' + { R: '👉 Dešinė', L: '👈 Kairė', B: '🙌 Abi rankos' }[hand]);
   $('hudStreak').style.display = mode === 'play' ? '' : 'none';
   $('hudScore').style.display = mode === 'listen' ? 'none' : '';
   $('result').classList.remove('active'); $('pauseOv').classList.remove('active');
@@ -540,8 +616,8 @@ function updateHud() {
   if (!G) return;
   $('hudScore').textContent = '⭐ ' + G.score;
   $('hudStreak').textContent = '🔥 ' + G.streak;
-  const doneCount = G.notes.filter(n => n.state).length;
-  $('progress').style.width = (100 * doneCount / G.notes.length) + '%';
+  const doneCount = G.mine.filter(n => n.state).length;
+  $('progress').style.width = (100 * doneCount / G.mine.length) + '%';
 }
 
 /* ---------- Įvestis ---------- */
@@ -551,27 +627,33 @@ function noteOn(m, src) {
   if (recording) { recording.events.push({ m, t: performance.now() }); showRecLive(m); return; }          // pianinas skamba pats, planšetė groja tik ekrano klavišus
   if (!G || G.paused || G.done || G.mode === 'listen') return;
   const bps = G.bpm / 60;
-  const next = G.notes[G.idx];
-  if (!next) return;
   if (G.mode === 'learn') {
-    if (next.m === m && next.start - G.t <= 1.5) {
-      hitNote(next, true);
-    } else {
+    const grp = currentGroup();
+    const n = grp.find(x => x.m === m);
+    if (n && n.start - G.t <= 1.5) hitNote(n, true);
+    else if (grp.length) {
       G.wrong++; G.shake = 0.25; G.streak = 0;
       addPopup(keyCenter(m), G.hitY - 30, '🙈', '#fff');
     }
   } else if (G.mode === 'play') {
-    const errSec = Math.abs(G.t - next.start) / bps;
-    if (next.m === m && errSec < 0.32) hitNote(next, errSec < 0.13);
+    let n = null, err = 1e9;
+    for (const x of G.mine) if (x.state === 0 && x.m === m) { const e = Math.abs(G.t - x.start) / bps; if (e < err) { err = e; n = x; } }
+    if (n && err < 0.32) hitNote(n, err < 0.13);
     else { G.wrong++; G.streak = 0; G.shake = 0.15; }
   }
   updateHud();
 }
 function noteOff(m) { pressed.delete(m); }
+// Natos, kurias reikia paspausti dabar (akordas – kelios natos vienu metu)
+function currentGroup() {
+  const first = G.mine.find(n => n.state === 0);
+  if (!first) return [];
+  return G.mine.filter(n => n.state === 0 && n.start <= first.start + 0.01);
+}
 
 const PRAISE = ['Puiku!', 'Šaunu!', 'Super!', 'Valio!', 'Nuostabu!', 'Bravo!'];
 function hitNote(n, perfect) {
-  n.state = 1; G.idx++; G.hits++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+  n.state = 1; G.hits++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
   if (perfect) G.perfect++;
   G.score += (perfect ? 10 : 5) + Math.min(G.streak, 20);
   const x = keyCenter(n.m);
@@ -635,27 +717,28 @@ function update(dt) {
   let nt = G.t + dt * bps;
   // įskaita prieš pradžią
   if (G.t < 0 && Math.floor(nt) > Math.floor(G.t) && nt < 0.01) playTick(Math.floor(nt) === -4);
-  const next = G.notes[G.idx];
+  const grp = G.mode === 'learn' ? currentGroup() : [];
   if (G.mode === 'learn') {
-    if (next && nt >= next.start) { nt = next.start; G.waiting = true; } else G.waiting = false;
+    if (grp.length && nt >= grp[0].start) { nt = grp[0].start; G.waiting = true; } else G.waiting = false;
   }
   G.t = nt;
   if (G.mode === 'play') {
-    while (G.idx < G.notes.length && (G.t - G.notes[G.idx].start) / bps > 0.32) {
-      G.notes[G.idx].state = 2; G.idx++; G.miss++; G.streak = 0; updateHud();
-    }
+    for (const n of G.mine) if (n.state === 0 && (G.t - n.start) / bps > 0.32) { n.state = 2; G.miss++; G.streak = 0; updateHud(); }
   }
-  if (G.mode === 'listen') {
-    while (G.idx < G.notes.length && G.t >= G.notes[G.idx].start) {
-      const n = G.notes[G.idx]; const durSec = n.dur / bps;
-      if (!(settings.demoOnPiano && sendToPiano(n.m, durSec))) playTone(n.m, durSec);
-      n.state = 1; G.flashes[n.m] = durSec; burst(keyCenter(n.m), G.hitY, PC_COLORS[n.m % 12], 6);
-      G.idx++; updateHud();
-    }
+  // automatiškai grojamos natos: viskas „Klausyk“ režime, kitos rankos partija kituose
+  while (G.idx < G.notes.length && G.t >= G.notes[G.idx].start) {
+    const n = G.notes[G.idx++];
+    if (n.mine) continue;
+    const durSec = n.dur / bps, isLeft = n.hand === 'L';
+    if (!(settings.demoOnPiano && sendToPiano(n.m, durSec))) playTone(n.m, durSec, isLeft && G.mode !== 'listen' ? 0.55 : (isLeft ? 0.7 : 1));
+    n.state = 1;
+    if (G.keys[n.m]) { G.flashes[n.m] = durSec; if (G.mode === 'listen') burst(keyCenter(n.m), G.hitY, PC_COLORS[n.m % 12], 6); }
+    if (G.mode === 'listen') updateHud();
   }
   for (const k in G.flashes) { G.flashes[k] -= dt; if (G.flashes[k] <= 0) delete G.flashes[k]; }
   if (G.shake > 0) G.shake -= dt;
-  if (G.idx >= G.notes.length && G.t > G.length + 1) finish();
+  if (G.idx >= G.notes.length && G.mine.every(n => n.state) && G.t > G.length + 1) finish();
+  else if (G.mode !== 'learn' && G.t > G.length + 1 && G.idx >= G.notes.length) finish();
 }
 
 function finish() {
@@ -667,7 +750,7 @@ function finish() {
     document.querySelector('.bigstars').style.display = 'none';
   } else {
     document.querySelector('.bigstars').style.display = '';
-    const total = G.notes.length;
+    const total = G.mine.length;
     let stars;
     if (G.mode === 'learn') {
       const acc = G.hits / (G.hits + G.wrong);
@@ -710,7 +793,9 @@ function draw(dt) {
     if (k.black) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(k.x, 0, k.w, G.hitY); }
     else if (k.m % 12 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(k.x, 0, 1, G.hitY); }
   }
-  const next = G.notes[G.idx];
+  const grpNow = G.mode === 'listen' ? [] : currentGroup();
+  const next = grpNow[0];
+  const isNext = n => grpNow.includes(n) && n.start - G.t < 2;
   // krentančios natos
   const ppb = G.pxPerBeat;
   for (let i = 0; i < G.notes.length; i++) {
@@ -719,16 +804,23 @@ function draw(dt) {
     const h = Math.max(22, n.dur * ppb - 6);
     const yTop = yBottom - h;
     if (yTop > G.hitY + 5 || yBottom < -10) continue;
-    if (n.state === 1 && G.mode !== 'listen') continue;
+    if (n.state === 1 && n.mine) continue;
+    if (!n.mine && G.mode !== 'listen') { // kitos rankos natos – tik blankūs šešėliai
+      if (!k) continue;
+    }
     const pad = k.black ? 1 : k.w * 0.08;
     const x = k.x + pad, w = k.w - pad * 2;
     const col = PC_COLORS[n.m % 12];
     ctx.globalAlpha = n.state === 2 ? 0.3 : (n.state === 1 ? Math.max(0, 1 - (G.t - n.start - n.dur)) : 1);
-    if (n === next && G.mode !== 'listen') { ctx.shadowColor = '#fff'; ctx.shadowBlur = 18 + 8 * Math.sin(now * 8); }
+    if (!n.mine && G.mode !== 'listen') ctx.globalAlpha *= 0.25;
+    if (isNext(n)) { ctx.shadowColor = '#fff'; ctx.shadowBlur = 18 + 8 * Math.sin(now * 8); }
     ctx.fillStyle = n.state === 2 ? '#777' : col;
     roundRect(x, yTop, w, Math.min(h, G.hitY - yTop), Math.min(14, w / 3)); ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.lineWidth = n === next && G.mode !== 'listen' ? 4 : 2; ctx.strokeStyle = n === next && G.mode !== 'listen' ? '#fff' : 'rgba(255,255,255,0.55)'; ctx.stroke();
+    ctx.lineWidth = isNext(n) ? 4 : 2;
+    ctx.strokeStyle = isNext(n) ? '#fff' : (n.hand === 'L' && (G.hand === 'B' || G.mode === 'listen') ? '#9fdcff' : 'rgba(255,255,255,0.55)');
+    if (n.hand === 'L' && !isNext(n)) ctx.setLineDash([6, 4]);
+    ctx.stroke(); ctx.setLineDash([]);
     const txt = label(n.m);
     if (txt && yBottom - 4 < G.hitY + 2) {
       ctx.fillStyle = '#1a1a2e'; ctx.font = `bold ${Math.min(20, w * 0.42)}px Trebuchet MS, sans-serif`;
@@ -743,11 +835,13 @@ function draw(dt) {
   // laukimo užuomina
   if (G.mode === 'learn' && G.waiting && next) {
     ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    const t = label(next.m) ? `Spausk ${label(next.m)}! 👇` : 'Spausk šviečiantį klavišą! 👇';
-    const x = Math.max(110, Math.min(W - 110, keyCenter(next.m)));
-    ctx.fillText(t, x, G.hitY - Math.max(40, next.dur * ppb) - 14);
+    const names = grpNow.map(n => label(n.m)).filter(Boolean);
+    const t = names.length ? (grpNow.length > 1 ? `Spausk kartu: ${names.join(' + ')}! 👇` : `Spausk ${names[0]}! 👇`) : 'Spausk šviečiantį klavišą! 👇';
+    const cx = grpNow.reduce((a, n) => a + keyCenter(n.m), 0) / grpNow.length;
+    const x = Math.max(150, Math.min(W - 150, cx));
+    ctx.fillText(t, x, G.hitY - Math.max(40, Math.max(...grpNow.map(n => n.dur)) * ppb) - 14);
   }
-  drawKeyboard(now, next);
+  drawKeyboard(now, grpNow.filter(n => n.start - G.t < 2).map(n => n.m));
   // dalelės
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i]; p.life -= dt * 1.4; if (p.life <= 0) { particles.splice(i, 1); continue; }
@@ -775,17 +869,16 @@ function draw(dt) {
   }
   ctx.restore();
 }
-function drawKeyboard(now, next) {
+function drawKeyboard(now, targets) {
   const y0 = G.hitY, kh = G.kbH;
   ctx.fillStyle = '#222'; ctx.fillRect(0, y0, W, kh);
-  const target = (G.mode !== 'listen' && next && next.start - G.t < 2) ? next.m : null;
   const isDown = m => pressed.has(m) || G.flashes[m] !== undefined;
   const pulse = 0.5 + 0.5 * Math.sin(now * 7);
   for (const k of Object.values(G.keys)) if (!k.black) {
     const col = PC_COLORS[k.m % 12];
     ctx.fillStyle = isDown(k.m) ? col : '#fdfdf8';
     roundRect(k.x + 1, y0, k.w - 2, kh - 2, 6); ctx.fill();
-    if (k.m === target && !isDown(k.m)) {
+    if (targets.includes(k.m) && !isDown(k.m)) {
       ctx.globalAlpha = 0.35 + 0.45 * pulse; ctx.fillStyle = col; roundRect(k.x + 1, y0, k.w - 2, kh - 2, 6); ctx.fill(); ctx.globalAlpha = 1;
     }
     // spalvota juostelė apačioje
@@ -800,12 +893,12 @@ function drawKeyboard(now, next) {
   for (const k of Object.values(G.keys)) if (k.black) {
     ctx.fillStyle = isDown(k.m) ? PC_COLORS[k.m % 12] : '#1b1b1f';
     roundRect(k.x, y0, k.w, kh * 0.62, 5); ctx.fill();
-    if (k.m === target && !isDown(k.m)) {
+    if (targets.includes(k.m) && !isDown(k.m)) {
       ctx.globalAlpha = 0.4 + 0.5 * pulse; ctx.fillStyle = PC_COLORS[k.m % 12]; roundRect(k.x, y0, k.w, kh * 0.62, 5); ctx.fill(); ctx.globalAlpha = 1;
     }
   }
-  if (target !== null) {
-    const x = keyCenter(target);
+  for (const tm of targets) {
+    const x = keyCenter(tm);
     ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillText('👇', x, y0 + kh * 0.42 + Math.sin(now * 7) * 5);
   }
