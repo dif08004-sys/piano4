@@ -48,3 +48,13 @@ Taip galima mokytis ir autorių teisių saugomų dainų (pvz. „Last Christmas�
 Pradžios ekrane pasirinkite **Ranka**: 👉 Dešinė (melodija), 👈 Kairė (bosas) arba 🙌 Abi.
 Kairės rankos partija sudaroma automatiškai: kiekvieno takto pradžioje vienas boso garsas (akordo pagrindas).
 Kai grojama viena ranka, kitos rankos partiją programėlė pagroja pati. Tai veikia ir su „Mano daina“.
+
+## 🎼 Daina iš MIDI failo (abiem rankoms)
+Pradžios ekrane spauskite **🎼 Iš MIDI failo** ir pasirinkite `.mid` failą. Programėlė pati atspėja, kuri partija yra melodija
+(dešinė ranka), o kuri bosas (kairė ranka); abi galima pakeisti, o **🔊 Paklausyti pradžios** padeda patikrinti.
+- **🙂 Lengva**: po vieną natą kiekvienai rankai, ilgos melodijos pauzės sutrumpinamos.
+- **💪 Pilna**: visos pasirinktų partijų natos.
+- **Mažiau juodų klavišų** perkelia dainą į patogesnę tonaciją.
+- Būgnai praleidžiami, naudojamas vienas (ilgiausiai skambantis) tempas.
+
+Daina išsaugoma tik toje planšetėje. Autorių teisių saugomų `.mid` failų į šią viešą repozitoriją nekelkite.
