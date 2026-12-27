@@ -78,17 +78,19 @@
   .dialog .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
   .dialog .btns button { font-size: 20px; padding: 12px 22px; border-radius: 16px; color: #fff; font-weight: bold; }
   .b-green { background: var(--green); } .b-blue { background: #3a86ff; } .b-red { background: var(--red); }
-  #help .dialog, #editor .dialog { text-align: left; }
+  #help .dialog, #editor .dialog, #midiImport .dialog { text-align: left; }
   .song { position: relative; }
   .song .del { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.3); color: #fff; border-radius: 10px; padding: 4px 8px; font-size: 16px; }
   .song.add { align-items: center; justify-content: center; text-align: center; border: 3px dashed rgba(255,255,255,.4); background: rgba(255,255,255,.05); }
-  #editor input[type=text], #editor textarea { width: 100%; font-size: 18px; border-radius: 12px; border: 2px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: #fff; padding: 10px; font-family: inherit; }
+  #editor input[type=text], #editor textarea, #midiImport input[type=text] { width: 100%; font-size: 18px; border-radius: 12px; border: 2px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: #fff; padding: 10px; font-family: inherit; }
   #editor textarea { height: 130px; font-family: monospace; font-size: 16px; }
-  #editor .rowx { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; font-size: 17px; }
-  #editor input[type=number] { width: 80px; font-size: 18px; border-radius: 10px; padding: 6px; }
+  #editor .rowx, #midiImport .rowx { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; font-size: 17px; }
+  #editor input[type=number], #midiImport input[type=number] { width: 80px; font-size: 18px; border-radius: 10px; padding: 6px; }
   #recBtn.rec, #micBtn.rec { background: #e63946; animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: .6; } }
-  #edErr { color: #ffb3b3; min-height: 1.2em; }
+  #midiImport label { flex: 1; min-width: 0; }
+  #midiImport select { width: 100%; font-size: 17px; border-radius: 10px; padding: 8px; margin-top: 4px; }
+  #edErr, #miErr { color: #ffb3b3; min-height: 1.2em; }
   #recLive { font-size: 22px; min-height: 1.3em; }
   #help h3 { margin: 16px 0 6px; color: var(--gold); }
   #help li { margin: 5px 0; font-size: 16px; line-height: 1.4; }
@@ -210,6 +212,32 @@
   </div>
 </div>
 
+<!-- Be „accept“: Android dažnai neatpažįsta .mid tipo ir neleistų failo pasirinkti -->
+<input type="file" id="midiIn" style="display:none">
+<div class="overlay" id="midiImport">
+  <div class="dialog">
+    <h2>🎼 Daina iš MIDI failo</h2>
+    <p id="miInfo" style="font-size:16px"></p>
+    <div class="rowx"><input type="text" id="miTitle" placeholder="Dainos pavadinimas" maxlength="40"></div>
+    <div id="miOptions">
+      <div class="rowx"><label>👉 Dešinė ranka: <select id="miRight"></select></label></div>
+      <div class="rowx"><label>👈 Kairė ranka: <select id="miLeft"></select></label></div>
+      <div class="rowx"><label>Sunkumas: <select id="miLevel">
+        <option value="easy">🙂 Lengva: po vieną natą kiekvienai rankai, be ilgų pauzių</option>
+        <option value="full">💪 Pilna: visos pasirinktų partijų natos</option>
+      </select></label></div>
+      <div class="rowx"><label><input type="checkbox" id="miWhite" checked> Mažiau juodų klavišų (pakeičia tonaciją)</label></div>
+      <div class="rowx"><button class="pill" id="miPreview">🔊 Paklausyti pradžios</button></div>
+    </div>
+    <div class="rowx">Tempas: <input type="number" id="miBpm" min="40" max="200"></div>
+    <div id="miErr"></div>
+    <div class="btns">
+      <button class="b-green" id="miSave">💾 Išsaugoti</button>
+      <button class="b-red" id="miCancel">Atšaukti</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="help">
   <div class="dialog">
     <h2>❓ Kaip prijungti pianiną</h2>
@@ -316,6 +344,7 @@ function validateNotes(text) {
   return count >= 2 ? '' : 'Reikia bent dviejų natų.';
 }
 function parseSong(song) {
+  if (song.tracks) return parseTracks(song);
   const tok = song.notes.trim().split(/\s+/);
   const notes = []; let t = 0;
   for (let i = 0; i < tok.length; i += 2) {
@@ -326,6 +355,14 @@ function parseSong(song) {
   const left = song.left ? parseLeft(song.left) : makeLeftHand(notes, t, song.meter || 4, song.pickup || 0);
   const all = notes.concat(left).sort((a, b) => a.start - b.start || a.m - b.m);
   return { notes: all, length: t };
+}
+// Daina iš MIDI failo: abiejų rankų natos saugomos kaip [nata, pradžia, trukmė]
+function parseTracks(song) {
+  const conv = hand => ([m, start, dur]) => ({ m, start, dur, state: 0, hand });
+  const right = song.tracks.R.map(conv('R'));
+  const length = Math.max(...song.tracks.R.concat(song.tracks.L).map(([, start, dur]) => start + dur));
+  const left = song.tracks.L.length ? song.tracks.L.map(conv('L')) : makeLeftHand(right, length, song.meter || 4, 0);
+  return { notes: right.concat(left).sort((a, b) => a.start - b.start || a.m - b.m), length };
 }
 function parseLeft(txt) {
   const tok = txt.trim().split(/\s+/), out = []; let t = 0;
@@ -481,18 +518,19 @@ function sendToPiano(m, durSec) {
 
 /* ============================ Pradžios ekranas ============================ */
 const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function renderSongs() {
   const box = $('songs'); box.innerHTML = '';
   allSongs().forEach(s => {
     const b = document.createElement('button');
     b.className = 'song' + (s.id === selectedSong ? ' sel' : '');
     const st = bestStars[s.id] || 0;
-    b.innerHTML = `<div class="emoji">${s.emoji}</div><div class="t">${s.title}</div><div class="s">${s.sub}</div>
+    b.innerHTML = `<div class="emoji">${s.emoji}</div><div class="t">${esc(s.title)}</div><div class="s">${s.sub}</div>
       <div class="meta"><span>${'🎵'.repeat(s.level)}</span><span>${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</span></div>`;
     b.onclick = () => { selectedSong = s.id; store.set('song', s.id); renderSongs(); playTone(72 + s.level * 2, .2, .5); };
     if (s.custom) {
       const del = document.createElement('span'); del.className = 'del'; del.textContent = '✏️';
-      del.onclick = (e) => { e.stopPropagation(); openEditor(s); };
+      del.onclick = (e) => { e.stopPropagation(); s.tracks ? openMidiSong(s) : openEditor(s); };
       b.appendChild(del);
     }
     box.appendChild(b);
@@ -501,6 +539,10 @@ function renderSongs() {
   add.innerHTML = '<div class="emoji">➕</div><div class="t">Mano daina</div><div class="s">Įrašyk savo melodiją</div>';
   add.onclick = () => openEditor(null);
   box.appendChild(add);
+  const addMidi = document.createElement('button'); addMidi.className = 'song add';
+  addMidi.innerHTML = '<div class="emoji">🎼</div><div class="t">Iš MIDI failo</div><div class="s">Įkelk .mid dainą abiem rankoms</div>';
+  addMidi.onclick = () => $('midiIn').click();
+  box.appendChild(addMidi);
   renderTree();
 }
 function renderTree() {
@@ -1085,7 +1127,8 @@ function stopMic(apply) {
 }
 $('micBtn').onclick = () => mic ? stopMic(true) : startMic();
 $('fileBtn').onclick = () => $('fileIn').click();
-$('fileIn').onchange = e => { const f = e.target.files[0]; if (f) analyzeFile(f); e.target.value = ''; };
+$('fileIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (/\.(midi?|kar)$/i.test(f.name)) { closeEditor(); importMidiFile(f); } else analyzeFile(f); };
 // Perkelia melodiją taip, kad būtų kuo mažiau juodų klavišų
 $('easyBtn').onclick = () => {
   const tok = $('edNotes').value.trim().split(/\s+/); if (tok.length < 2) return;
@@ -1118,6 +1161,239 @@ $('edCancel').onclick = () => {
     if (selectedSong === editing.id) selectedSong = 'trys';
   }
   closeEditor(); renderSongs();
+};
+
+/* ============================ Daina iš MIDI failo ============================ */
+// Nuskaito .mid failą. Laikas skaičiuojamas ketvirtinėmis natomis. Būgnai (10 kanalas) praleidžiami.
+function readMidi(buffer) {
+  const d = new Uint8Array(buffer);
+  const tag = p => String.fromCharCode(d[p], d[p + 1], d[p + 2], d[p + 3]);
+  const u32 = p => ((d[p] << 24) | (d[p + 1] << 16) | (d[p + 2] << 8) | d[p + 3]) >>> 0;
+  let p = tag(0) === 'RIFF' ? 20 : 0;
+  if (tag(p) !== 'MThd') throw new Error('Tai ne MIDI failas.');
+  const nTracks = (d[p + 10] << 8) | d[p + 11], div = (d[p + 12] << 8) | d[p + 13];
+  if (!div || div & 0x8000) throw new Error('Šio MIDI failo laiko formatas nepalaikomas.');
+  p += 8 + u32(p + 4);
+  const parts = new Map(), tempos = [], words = [], names = {}; let meter = 0;
+  for (let tr = 0; tr < nTracks && p + 8 <= d.length; tr++) {
+    const isTrack = tag(p) === 'MTrk', end = Math.min(d.length, p + 8 + u32(p + 4));
+    p += 8;
+    if (!isTrack) { p = end; tr--; continue; }
+    const vlq = () => { let v = 0, b; do { b = d[p++]; v = (v << 7) | (b & 127); } while (b & 128 && p < end); return v; };
+    const prog = {}, open = {};
+    let tick = 0, status = 0;
+    while (p < end) {
+      tick += vlq(); const t = tick / div;
+      if (d[p] === 0xff) {
+        const type = d[p + 1]; p += 2; const len = vlq();
+        const text = () => String.fromCharCode(...d.subarray(p, Math.min(p + len, p + 200)));
+        if (type === 0x51) tempos.push([t, 60000000 / ((d[p] << 16) | (d[p + 1] << 8) | d[p + 2])]);
+        else if (type === 0x58 && !meter) meter = d[p] * 4 / Math.pow(2, d[p + 1]);
+        else if (type === 3) names[tr] = text().trim();
+        else if (type === 5 || (type === 1 && t > 0 && !/^@/.test(text()))) words.push(t);
+        p += len; continue;
+      }
+      if (d[p] === 0xf0 || d[p] === 0xf7) { p++; const len = vlq(); p += len; continue; }
+      if (d[p] & 128) status = d[p++];
+      const cmd = status >> 4, ch = status & 15;
+      if (cmd < 8 || cmd > 14) throw new Error('MIDI failas sugadintas.');
+      const a = d[p++];
+      if (cmd === 12) { prog[ch] = a; continue; }
+      if (cmd === 13) continue;
+      const v = d[p++];
+      if (ch === 9 || (cmd !== 8 && cmd !== 9)) continue;
+      const key = ch * 128 + a;
+      if (cmd === 9 && v > 0) {
+        const id = tr + ':' + ch;
+        if (!parts.has(id)) parts.set(id, { id, tr, ch, prog: prog[ch] || 0, notes: [] });
+        const n = { m: a, start: t, dur: 0 };
+        parts.get(id).notes.push(n); (open[key] = open[key] || []).push(n);
+      } else { const n = open[key] && open[key].shift(); if (n) n.dur = t - n.start; }
+    }
+    p = end;
+  }
+  const list = [...parts.values()];
+  if (!list.length) throw new Error('Šiame faile neradau natų.');
+  list.forEach(x => { x.name = names[x.tr] || ''; x.notes.forEach(n => { if (!(n.dur > 0)) n.dur = 0.25; }); x.avg = x.notes.reduce((s, n) => s + n.m, 0) / x.notes.length; });
+  return { parts: list, tempos: tempos.sort((a, b) => a[0] - b[0]), words, meter: meter || 4 };
+}
+const GM_GROUPS = ['Pianinas','Varpeliai','Vargonai','Gitara','Bosas','Styginiai','Choras ir styginiai','Pučiamieji','Saksofonas ir kt.','Fleita','Sintezatorius (solo)','Sintezatorius (fonas)','Efektai','Tautiniai','Mušamieji','Garsai'];
+// Spėja, kuri partija yra melodija, o kuri – bosas
+function guessParts(mid) {
+  const most = Math.max(...mid.parts.map(x => x.notes.length));
+  const melody = x => {
+    const starts = [...new Set(x.notes.map(n => Math.round(n.start * 8)))];
+    let s = 2 * starts.length / x.notes.length + Math.min(1, 4 * x.notes.length / most);
+    if (/melod|vocal|voice|vox|lead|sing|right|\brh\b/i.test(x.name)) s += 3;
+    if (/bass|left|\blh\b/i.test(x.name) || (x.prog >= 32 && x.prog < 40)) s -= 3;
+    if (x.avg < 55) s -= 2; else if (x.avg > 88) s -= 1;
+    if (mid.words.length > 20) {        // karaokė: melodija skamba kartu su žodžių skiemenimis
+      const near = (a, b) => a.filter(t => b.some(u => Math.abs(t - u) < 0.2)).length / a.length;
+      const st = x.notes.map(n => n.start);
+      s += 5 * near(mid.words, st) + 3 * near(st, mid.words);
+    }
+    return s;
+  };
+  const right = mid.parts.reduce((a, b) => melody(b) > melody(a) ? b : a);
+  const rest = mid.parts.filter(x => x !== right && x.notes.length >= most * 0.03);
+  if (!rest.length) return { right: right.id, left: 'split' };
+  const bass = x => x.avg - (/bass|left|\blh\b/i.test(x.name) ? 24 : 0) - (x.prog >= 32 && x.prog < 40 ? 24 : 0) - 12 * Math.min(1, x.notes.length / right.notes.length);
+  const left = rest.reduce((a, b) => bass(b) < bass(a) ? b : a);
+  return { right: right.id, left: left.avg < right.avg - 5 ? left.id : 'auto' };
+}
+// Iš pasirinktų partijų sudaro dešinės ir kairės rankos natas
+function arrangeMidi(mid, opt) {
+  const bar = mid.meter, copy = ns => ns.map(n => ({ ...n }));
+  const part = id => copy(mid.parts.find(x => x.id === id).notes);
+  let R = part(opt.right), L = [];
+  if (opt.left === 'split') {
+    const low = R.filter(n => n.m < 60), high = R.filter(n => n.m >= 60);
+    if (low.length && high.length) { R = high; L = low; }
+  } else if (opt.left !== 'auto') L = part(opt.left);
+  // lygiuojame prie šešioliktinių arba triolių tinklelio, kad abiejų rankų natos sutaptų
+  const err = g => R.reduce((s, n) => s + Math.abs(n.start * g - Math.round(n.start * g)) / g, 0);
+  const grid = err(3) < err(4) * 0.6 ? 3 : 4, qz = x => Math.round(x * grid) / grid;
+  const snap = ns => {
+    const seen = new Map();
+    ns.forEach(n => {
+      n.start = qz(n.start); n.dur = Math.max(1 / grid, qz(n.dur));
+      const k = n.start.toFixed(3) + ':' + n.m, old = seen.get(k);
+      if (old) old.dur = Math.max(old.dur, n.dur); else seen.set(k, n);
+    });
+    return [...seen.values()].sort((a, b) => a.start - b.start || a.m - b.m);
+  };
+  R = snap(R); L = snap(L);
+  if (opt.level === 'easy') {
+    const top = new Map();
+    R.forEach(n => { const o = top.get(n.start); if (!o || n.m > o.m) top.set(n.start, n); });
+    R = [...top.values()];
+    // kairė: takto pradžioje boso nata, takto viduryje – tik jei bosas pasikeičia
+    const slots = bar === 4 ? [0, 2] : [0], out = [];
+    const end = Math.max(0, ...L.map(n => n.start + n.dur));
+    for (let b = 0; b < end; b += bar) slots.forEach((off, i) => {
+      const from = b + off, to = b + (slots[i + 1] || bar);
+      const c = L.filter(n => n.start < to - 0.01 && n.start + n.dur > from + 0.01);
+      if (!c.length) return;
+      const first = Math.max(from, Math.min(...c.map(n => n.start)));
+      const low = c.filter(n => n.start <= first + 0.01).reduce((x, y) => y.m < x.m ? y : x);
+      const prev = out[out.length - 1];
+      if (i && prev && prev.start >= b && prev.m % 12 === low.m % 12) { prev.dur = b + bar - prev.start; return; }
+      out.push({ m: low.m, start: from, dur: to - from });
+    });
+    L = out;
+    // ilgas dešinės rankos pauzes (instrumentinius intarpus) sutrumpiname iki vieno takto
+    const cuts = []; let reach = R[0].start;
+    R.forEach(n => {
+      const from = Math.ceil(reach / bar) * bar + bar, to = Math.floor(n.start / bar) * bar;
+      if (to - from >= bar) cuts.push([from, to]);
+      reach = Math.max(reach, n.start + n.dur);
+    });
+    const last = Math.ceil(reach / bar) * bar;
+    const squeeze = ns => ns.filter(n => n.start < last && !cuts.some(([a, b]) => n.start >= a && n.start < b))
+      .map(n => ({ ...n, start: n.start - cuts.reduce((s, [a, b]) => s + (n.start >= b ? b - a : 0), 0) }));
+    R = squeeze(R); L = squeeze(L);
+    R.forEach((n, i) => { if (R[i + 1]) n.dur = Math.min(n.dur, R[i + 1].start - n.start); });
+  }
+  // dainą pradedame nuo takto, kuriame prasideda pirma nata
+  const begin = Math.floor((opt.level === 'easy' ? R[0].start : Math.min(R[0].start, L.length ? L[0].start : Infinity)) / bar) * bar;
+  R.forEach(n => n.start -= begin); L.forEach(n => n.start -= begin);
+  L = L.filter(n => n.start >= 0);
+  // ta pati nata negali persidengti su savimi
+  [R, L].forEach(ns => { const prev = {}; ns.forEach(n => { const o = prev[n.m]; if (o) o.dur = Math.min(o.dur, n.start - o.start); prev[n.m] = n; }); });
+  let shift = 0;
+  if (opt.white) {
+    let fewest = Infinity;
+    for (const sh of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6]) {
+      const c = R.concat(L).filter(n => isBlack(n.m + sh)).length;
+      if (c < fewest) { fewest = c; shift = sh; }
+    }
+  }
+  const avg = ns => ns.reduce((s, n) => s + n.m, 0) / ns.length;
+  const place = (ns, lo, hi) => {      // patogi oktava, neišeinant už pianino ribų
+    if (!ns.length) return;
+    let s = shift;
+    if (opt.level === 'easy') { while (avg(ns) + s < lo) s += 12; while (avg(ns) + s > hi) s -= 12; }
+    ns.forEach(n => { n.m += s; while (n.m < 21) n.m += 12; while (n.m > 108) n.m -= 12; });
+  };
+  place(R, 62, 78); place(L, 43, 55);
+  if (opt.level === 'easy' && L.length) {      // kairė ranka lieka žemiau melodijos
+    const low = Math.min(...R.map(n => n.m));
+    L.forEach(n => { while (n.m >= low && n.m - 12 >= 33) n.m -= 12; });
+  }
+  const pack = ns => ns.map(n => [n.m, +n.start.toFixed(3), +n.dur.toFixed(3)]);
+  return { R: pack(R), L: pack(L), begin };
+}
+// Tempas, kuris dainoje skamba ilgiausiai
+function mainTempo(mid) {
+  const end = Math.max(...mid.parts.map(x => x.notes[x.notes.length - 1].start)), sum = new Map();
+  mid.tempos.forEach(([t, bpm], i) => {
+    const k = Math.round(bpm), next = i + 1 < mid.tempos.length ? mid.tempos[i + 1][0] : end;
+    sum.set(k, (sum.get(k) || 0) + Math.max(0, next - t));
+  });
+  const best = [...sum].sort((a, b) => b[1] - a[1])[0];
+  return Math.max(40, Math.min(200, best ? best[0] : 120));
+}
+let midiFile = null, midiEditing = null, previewTimers = [];
+function stopPreview() { previewTimers.forEach(clearTimeout); previewTimers = []; }
+function openMidiDialog(title, bpm, info) {
+  $('miTitle').value = title; $('miBpm').value = bpm; $('miInfo').textContent = info; $('miErr').textContent = '';
+  $('miOptions').style.display = midiFile ? '' : 'none';
+  $('miCancel').textContent = midiEditing ? '🗑 Ištrinti' : 'Atšaukti';
+  $('midiImport').classList.add('active');
+}
+function closeMidiDialog() { stopPreview(); midiFile = midiEditing = null; $('midiImport').classList.remove('active'); }
+function openMidiSong(song) {
+  midiFile = null; midiEditing = song;
+  openMidiDialog(song.title, song.bpm, 'Norėdami pakeisti partijas ar sunkumą, įkelkite MIDI failą iš naujo.');
+}
+async function importMidiFile(file) {
+  try { midiFile = readMidi(await file.arrayBuffer()); }
+  catch (e) { alert('⚠️ Nepavyko perskaityti „' + file.name + '“. ' + (e instanceof RangeError || e instanceof TypeError ? 'MIDI failas sugadintas.' : e.message)); return; }
+  midiEditing = null;
+  const opts = midiFile.parts.map((x, i) => {
+    const o = document.createElement('option'); o.value = x.id;
+    o.textContent = `${i + 1}. ${x.name || GM_GROUPS[x.prog >> 3]} (${x.notes.length} natų, ${x.avg < 50 ? 'žemai' : x.avg < 64 ? 'per vidurį' : 'aukštai'})`;
+    return o;
+  });
+  $('miRight').replaceChildren(...opts);
+  $('miLeft').replaceChildren(new Option('Automatinis bosas', 'auto'), new Option('Žemos natos iš dešinės rankos partijos', 'split'), ...opts.map(o => o.cloneNode(true)));
+  const g = guessParts(midiFile);
+  $('miRight').value = g.right; $('miLeft').value = g.left;
+  const title = file.name.replace(/\.(midi?|kar)$/i, '').replace(/[._]+/g, ' ').trim().slice(0, 40);
+  openMidiDialog(title, mainTempo(midiFile), `Radau partijų: ${midiFile.parts.length}. Melodiją ir bosą parinkau automatiškai. Jei skamba ne ta melodija, pasirinkite kitą partiją. Daina išsaugoma tik šioje planšetėje.`);
+}
+const midiArrangement = () => arrangeMidi(midiFile, { right: $('miRight').value, left: $('miLeft').value, level: $('miLevel').value, white: $('miWhite').checked });
+const midiBpm = () => Math.max(40, Math.min(200, +$('miBpm').value || 100));
+$('midiIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importMidiFile(f); };
+['miRight', 'miLeft', 'miLevel', 'miWhite'].forEach(id => $(id).addEventListener('change', stopPreview));
+$('miPreview').onclick = () => {
+  stopPreview(); ensureAudio();
+  const beat = 60 / midiBpm(), { notes } = parseTracks({ tracks: midiArrangement(), meter: midiFile.meter });
+  const from = notes.find(n => n.hand === 'R').start;
+  notes.filter(n => n.start >= from && (n.start - from) * beat < 12)
+    .forEach(n => previewTimers.push(setTimeout(() => playTone(n.m, n.dur * beat, n.hand === 'L' ? 0.7 : 1), (n.start - from) * beat * 1000)));
+};
+$('miSave').onclick = () => {
+  const title = $('miTitle').value.trim() || 'Mano daina';
+  let song;
+  if (midiEditing) song = { ...midiEditing, title, bpm: midiBpm() };
+  else {
+    const { R, L } = midiArrangement();
+    song = { id: 'c' + Date.now(), emoji: '🎼', title, sub: 'Iš MIDI failo', level: $('miLevel').value === 'easy' ? 2 : 3, bpm: midiBpm(), meter: midiFile.meter, tracks: { R, L }, custom: true };
+  }
+  const list = customSongs.filter(s => s.id !== song.id).concat(song);
+  try { localStorage.setItem('kp_custom', JSON.stringify(list)); }
+  catch (e) { $('miErr').textContent = '⚠️ Planšetės naršyklėje nebeliko vietos. Ištrinkite kurią nors savo dainą.'; return; }
+  customSongs = list; selectedSong = song.id; store.set('song', song.id);
+  closeMidiDialog(); renderSongs();
+};
+$('miCancel').onclick = () => {
+  if (midiEditing) {
+    if (!confirm('Ištrinti dainą „' + midiEditing.title + '“?')) return closeMidiDialog();
+    customSongs = customSongs.filter(s => s.id !== midiEditing.id); store.set('custom', customSongs);
+    if (selectedSong === midiEditing.id) selectedSong = 'trys';
+  }
+  closeMidiDialog(); renderSongs();
 };
 
 /* ============================== Sniegas ============================== */
